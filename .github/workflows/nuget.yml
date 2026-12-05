@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: write
       packages: write
-    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@c17d6a52252ed46dbb1a7279012ca0ac48526d52
+    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@1baedeaa3ca85e2a9895da87c6f01e0b33bcb8cf
     with:
       publish: ${{ github.event_name == 'push' && github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' && inputs.version != '' }}
       version: ${{ inputs.version || '' }}
