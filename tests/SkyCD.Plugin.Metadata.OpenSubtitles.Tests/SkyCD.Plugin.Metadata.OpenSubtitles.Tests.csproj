@@ -8,11 +8,16 @@
     <ItemGroup>
         <PackageReference Include="coverlet.collector" Version="10.1.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.v3" Version="[3.2.2]" />
+        <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.6" />
+        <PackageReference Include="Avalonia.Themes.Simple" Version="12.1.6" />
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="../../src/SkyCD.Plugin.Metadata.OpenSubtitles/SkyCD.Plugin.Metadata.OpenSubtitles.csproj" />
+        <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.Plugin.Host/SkyCD.Plugin.Host.csproj" />
+        <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" />
+        <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.Plugin.Runtime/SkyCD.Plugin.Runtime.csproj" />
     </ItemGroup>
 </Project>
