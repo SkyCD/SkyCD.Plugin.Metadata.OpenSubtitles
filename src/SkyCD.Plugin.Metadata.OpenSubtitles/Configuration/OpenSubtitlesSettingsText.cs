@@ -1,4 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 
@@ -23,49 +27,68 @@ internal static class OpenSubtitlesSettingsText
     public const string TestTimeout = Prefix + "TestTimeout";
     public const string TestFailed = Prefix + "TestFailed";
 
-    public static IReadOnlyDictionary<string, string> Catalogs { get; } = new Dictionary<string, string>
+    private const string ResourcePrefix = "SkyCD.Plugin.Metadata.OpenSubtitles.Configuration.";
+
+    public static IReadOnlySet<string> GetSupportedCultures() =>
+        new SortedSet<string>(AvailableCultures().Keys, StringComparer.OrdinalIgnoreCase);
+
+    public static string? GetCatalog(string cultureName)
     {
-        ["en"] = """
-            ui.ApiKey: OpenSubtitles API key
-            ui.Instructions: |-
-              SkyCD needs an API key to search OpenSubtitles for matching subtitles.
-              1. Open the link below and sign in or create an OpenSubtitles account.
-              2. On the API Consumers page, register SkyCD as an app and copy the key it gives you.
-              3. Paste the key into the OpenSubtitles API key field above. Select Test to check it, then select Save.
-            ui.ApiConsumers: Get an OpenSubtitles API key
-            ui.SaveFailed: The OpenSubtitles API key could not be saved.
-            ui.TestProvider: Test
-            ui.TestUsage: The test sends a short OpenSubtitles search request, which may use your API quota.
-            ui.TestRunning: Testing the OpenSubtitles API key…
-            ui.TestResultTitle: OpenSubtitles test
-            ui.TestSucceeded: OpenSubtitles accepted the API key.
-            ui.TestMissingKey: Enter an API key to test it.
-            ui.TestRejected: OpenSubtitles rejected the request. Check the API key and account status.
-            ui.TestQuota: OpenSubtitles reported a usage or rate limit. Check your quota or try again later.
-            ui.TestNetwork: Could not reach OpenSubtitles. Check your network connection and try again.
-            ui.TestTimeout: The test timed out. Check your connection or try again later.
-            ui.TestFailed: OpenSubtitles did not complete the request successfully. Check the service status and try again.
-            """,
-        ["lt"] = """
-            ui.ApiKey: „OpenSubtitles“ API raktas
-            ui.Instructions: |-
-              „SkyCD“ reikia API rakto, kad galėtų ieškoti tinkamų subtitrų svetainėje „OpenSubtitles“.
-              1. Atverkite toliau pateiktą nuorodą ir prisijunkite arba susikurkite „OpenSubtitles“ paskyrą.
-              2. Puslapyje „API Consumers“ užregistruokite „SkyCD“ kaip programą ir nukopijuokite gautą raktą.
-              3. Įklijuokite raktą į aukščiau esantį „OpenSubtitles“ API rakto lauką. Paspauskite „Išbandyti“, tada „Įrašyti“.
-            ui.ApiConsumers: Atverti „OpenSubtitles“ rakto kūrimo puslapį
-            ui.SaveFailed: Nepavyko įrašyti „OpenSubtitles“ API rakto.
-            ui.TestProvider: Išbandyti
-            ui.TestUsage: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
-            ui.TestRunning: Bandomas „OpenSubtitles“ API raktas…
-            ui.TestResultTitle: „OpenSubtitles“ bandymas
-            ui.TestSucceeded: „OpenSubtitles“ priėmė API raktą.
-            ui.TestMissingKey: Norėdami išbandyti, įveskite API raktą.
-            ui.TestRejected: „OpenSubtitles“ atmetė užklausą. Patikrinkite API raktą ir paskyros būseną.
-            ui.TestQuota: „OpenSubtitles“ pranešė apie naudojimo arba užklausų dažnio ribą. Patikrinkite kvotą arba bandykite vėliau.
-            ui.TestNetwork: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
-            ui.TestTimeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
-            ui.TestFailed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.
-            """
-    };
+        ArgumentException.ThrowIfNullOrWhiteSpace(cultureName);
+        var wanted = CultureInfo.GetCultureInfo(cultureName.Trim()).Name;
+        return AvailableCultures().TryGetValue(wanted, out var resourceName)
+            ? ReadCatalog(wanted, resourceName)
+            : null;
+    }
+
+    public static IReadOnlyDictionary<string, string> Catalogs
+    {
+        get
+        {
+            var catalogs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var culture in AvailableCultures().Keys)
+            {
+                catalogs[culture] = GetCatalog(culture)
+                    ?? throw new OpenSubtitlesLocalizationException($"embedded catalog '{culture}' is missing");
+            }
+
+            return catalogs;
+        }
+    }
+
+    private static SortedDictionary<string, string> AvailableCultures()
+    {
+        var cultures = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in typeof(OpenSubtitlesSettingsText).Assembly.GetManifestResourceNames())
+        {
+            if (!name.StartsWith(ResourcePrefix, StringComparison.Ordinal)
+                || !name.EndsWith(".yaml", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            // The final dash separates the culture (including an optional region) from the catalog group.
+            var fileName = name[ResourcePrefix.Length..^".yaml".Length];
+            var separator = fileName.LastIndexOf('-');
+            var candidate = separator < 0 ? fileName : fileName[..separator];
+            try
+            {
+                cultures[CultureInfo.GetCultureInfo(candidate).Name] = name;
+            }
+            catch (CultureNotFoundException)
+            {
+                // Not a culture catalog; leave it for its own owner.
+            }
+        }
+
+        return cultures;
+    }
+
+    private static string ReadCatalog(string cultureName, string resourceName)
+    {
+        using var stream = typeof(OpenSubtitlesSettingsText).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new OpenSubtitlesLocalizationException($"embedded catalog '{cultureName}' is missing");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
 }

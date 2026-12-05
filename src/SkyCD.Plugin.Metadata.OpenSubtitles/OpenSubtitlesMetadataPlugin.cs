@@ -44,6 +44,12 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
 
     public IReadOnlyDictionary<string, string> GetTranslations() => OpenSubtitlesSettingsText.Catalogs;
 
+    /// <summary>Cultures with an embedded catalog. Implements the SDK#38 contract once released.</summary>
+    public IReadOnlySet<string> GetSupportedCultures() => OpenSubtitlesSettingsText.GetSupportedCultures();
+
+    /// <summary>One embedded YAML catalog, or null so the host falls back to English.</summary>
+    public string? GetCatalog(string cultureName) => OpenSubtitlesSettingsText.GetCatalog(cultureName);
+
     public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default)
     {
