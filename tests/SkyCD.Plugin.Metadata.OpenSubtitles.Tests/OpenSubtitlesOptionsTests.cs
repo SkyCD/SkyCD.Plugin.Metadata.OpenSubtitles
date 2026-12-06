@@ -22,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.OpenSubtitles.Tests;
 
 public sealed class OpenSubtitlesOptionsTests
 {
-    private const string LocalizationNamespace = "plugins.skycd.metadata-opensubtitles";
+    private const string LocalizationNamespace = "plugins.metadata.opensubtitles";
 
     [AvaloniaFact]
     public void KeySetupShowsLocalizedStepsAndAnOfficialLink()

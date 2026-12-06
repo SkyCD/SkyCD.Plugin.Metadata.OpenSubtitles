@@ -2,7 +2,7 @@ namespace SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 
 internal static class OpenSubtitlesSettingsText
 {
-    private const string Prefix = "plugins.skycd.metadata-opensubtitles.ui.";
+    private const string Prefix = "plugins.metadata.opensubtitles.ui.";
 
     public const string ApiKey = Prefix + "ApiKey";
     public const string Instructions = Prefix + "Instructions";
