@@ -10,6 +10,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SkyCD.Plugin.Metadata.OpenSubtitles;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 using SkyCD.SDK.Capabilities.Ui;
@@ -21,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.OpenSubtitles.Tests;
 
 public sealed class OpenSubtitlesOptionsTests
 {
-    private const string LocalizationNamespace = "plugins.skycd.metadata-opensubtitles";
+    private const string LocalizationNamespace = "plugins.metadata.opensubtitles";
 
     [AvaloniaFact]
     public void KeySetupShowsLocalizedStepsAndAnOfficialLink()
@@ -138,7 +139,7 @@ public sealed class OpenSubtitlesOptionsTests
         Func<string?, CancellationToken, Task<string>> testKey)
     {
         LocalizationService.Current.Register(LocalizationNamespace,
-            new CatalogProvider(OpenSubtitlesSettingsText.Catalogs));
+            new CatalogProvider(new OpenSubtitlesMetadataPlugin().GetTranslations()));
         var view = new OpenSubtitlesSettingsView(
             new OpenSubtitlesSettings(System.IO.Path.Combine(System.IO.Path.GetTempPath(),
                 "skycd-opensubtitles-" + Guid.NewGuid().ToString("N") + ".key")),
