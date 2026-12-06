@@ -1,5 +1,5 @@
 window:
-  general:
+  options:
     api_key: OpenSubtitles API key
     instructions: |-
       SkyCD needs an API key to search OpenSubtitles for matching subtitles.
@@ -18,6 +18,6 @@ window:
     test_network: Could not reach OpenSubtitles. Check your network connection and try again.
     test_timeout: The test timed out. Check your connection or try again later.
 message:
-  general:
+  options:
     save_failed: The OpenSubtitles API key could not be saved.
     test_failed: OpenSubtitles did not complete the request successfully. Check the service status and try again.

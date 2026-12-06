@@ -1,5 +1,5 @@
 window:
-  general:
+  options:
     api_key: „OpenSubtitles“ API raktas
     instructions: |-
       „SkyCD“ reikia API rakto, kad galėtų ieškoti tinkamų subtitrų svetainėje „OpenSubtitles“.
@@ -18,6 +18,6 @@ window:
     test_network: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
     test_timeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
 message:
-  general:
+  options:
     save_failed: Nepavyko įrašyti „OpenSubtitles“ API rakto.
     test_failed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.

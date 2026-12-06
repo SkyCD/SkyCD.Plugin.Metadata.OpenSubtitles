@@ -15,20 +15,20 @@ internal static class OpenSubtitlesSettingsText
     // Plugin id from AssemblyInfo.cs; used only when the assembly falls outside the SkyCD.Plugin.* convention.
     private const string PluginId = "skycd.metadata-opensubtitles";
 
-    public const string ApiKey = "window.general.api_key";
-    public const string Instructions = "window.general.instructions";
-    public const string ApiConsumers = "window.general.api_consumers";
-    public const string SaveFailed = "message.general.save_failed";
+    public const string ApiKey = "window.options.api_key";
+    public const string Instructions = "window.options.instructions";
+    public const string ApiConsumers = "window.options.api_consumers";
+    public const string SaveFailed = "message.options.save_failed";
 
-    public const string TestProvider = "window.general.test_provider";
-    public const string TestUsage = "window.general.test_usage";
-    public const string TestRunning = "window.general.test_running";
-    public const string TestResultTitle = "window.general.test_result_title";
-    public const string TestSucceeded = "window.general.test_succeeded";
-    public const string TestMissingKey = "window.general.test_missing_key";
-    public const string TestRejected = "window.general.test_rejected";
-    public const string TestQuota = "window.general.test_quota";
-    public const string TestNetwork = "window.general.test_network";
-    public const string TestTimeout = "window.general.test_timeout";
-    public const string TestFailed = "message.general.test_failed";
+    public const string TestProvider = "window.options.test_provider";
+    public const string TestUsage = "window.options.test_usage";
+    public const string TestRunning = "window.options.test_running";
+    public const string TestResultTitle = "window.options.test_result_title";
+    public const string TestSucceeded = "window.options.test_succeeded";
+    public const string TestMissingKey = "window.options.test_missing_key";
+    public const string TestRejected = "window.options.test_rejected";
+    public const string TestQuota = "window.options.test_quota";
+    public const string TestNetwork = "window.options.test_network";
+    public const string TestTimeout = "window.options.test_timeout";
+    public const string TestFailed = "message.options.test_failed";
 }
