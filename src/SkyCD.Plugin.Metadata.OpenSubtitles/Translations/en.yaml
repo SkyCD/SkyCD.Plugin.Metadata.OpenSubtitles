@@ -1,19 +1,23 @@
-window.general.apiKey: OpenSubtitles API key
-window.general.instructions: |-
-  SkyCD needs an API key to search OpenSubtitles for matching subtitles.
-  1. Open the link below and sign in or create an OpenSubtitles account.
-  2. On the API Consumers page, register SkyCD as an app and copy the key it gives you.
-  3. Paste the key into the OpenSubtitles API key field above. Select Test to check it, then select Save.
-window.general.apiConsumers: Get an OpenSubtitles API key
-message.general.saveFailed: The OpenSubtitles API key could not be saved.
-window.general.testProvider: Test
-window.general.testUsage: The test sends a short OpenSubtitles search request, which may use your API quota.
-window.general.testRunning: Testing the OpenSubtitles API key…
-window.general.testResultTitle: OpenSubtitles test
-window.general.testSucceeded: OpenSubtitles accepted the API key.
-window.general.testMissingKey: Enter an API key to test it.
-window.general.testRejected: OpenSubtitles rejected the request. Check the API key and account status.
-window.general.testQuota: OpenSubtitles reported a usage or rate limit. Check your quota or try again later.
-window.general.testNetwork: Could not reach OpenSubtitles. Check your network connection and try again.
-window.general.testTimeout: The test timed out. Check your connection or try again later.
-message.general.testFailed: OpenSubtitles did not complete the request successfully. Check the service status and try again.
+window:
+  general:
+    api_key: OpenSubtitles API key
+    instructions: |-
+      SkyCD needs an API key to search OpenSubtitles for matching subtitles.
+      1. Open the link below and sign in or create an OpenSubtitles account.
+      2. On the API Consumers page, register SkyCD as an app and copy the key it gives you.
+      3. Paste the key into the OpenSubtitles API key field above. Select Test to check it, then select Save.
+    api_consumers: Get an OpenSubtitles API key
+    test_provider: Test
+    test_usage: The test sends a short OpenSubtitles search request, which may use your API quota.
+    test_running: Testing the OpenSubtitles API key…
+    test_result_title: OpenSubtitles test
+    test_succeeded: OpenSubtitles accepted the API key.
+    test_missing_key: Enter an API key to test it.
+    test_rejected: OpenSubtitles rejected the request. Check the API key and account status.
+    test_quota: OpenSubtitles reported a usage or rate limit. Check your quota or try again later.
+    test_network: Could not reach OpenSubtitles. Check your network connection and try again.
+    test_timeout: The test timed out. Check your connection or try again later.
+message:
+  general:
+    save_failed: The OpenSubtitles API key could not be saved.
+    test_failed: OpenSubtitles did not complete the request successfully. Check the service status and try again.

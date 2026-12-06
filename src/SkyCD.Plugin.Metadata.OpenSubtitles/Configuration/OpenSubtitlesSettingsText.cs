@@ -15,20 +15,20 @@ internal static class OpenSubtitlesSettingsText
     // Plugin id from AssemblyInfo.cs; used only when the assembly falls outside the SkyCD.Plugin.* convention.
     private const string PluginId = "skycd.metadata-opensubtitles";
 
-    public const string ApiKey = "window.general.apiKey";
+    public const string ApiKey = "window.general.api_key";
     public const string Instructions = "window.general.instructions";
-    public const string ApiConsumers = "window.general.apiConsumers";
-    public const string SaveFailed = "message.general.saveFailed";
+    public const string ApiConsumers = "window.general.api_consumers";
+    public const string SaveFailed = "message.general.save_failed";
 
-    public const string TestProvider = "window.general.testProvider";
-    public const string TestUsage = "window.general.testUsage";
-    public const string TestRunning = "window.general.testRunning";
-    public const string TestResultTitle = "window.general.testResultTitle";
-    public const string TestSucceeded = "window.general.testSucceeded";
-    public const string TestMissingKey = "window.general.testMissingKey";
-    public const string TestRejected = "window.general.testRejected";
-    public const string TestQuota = "window.general.testQuota";
-    public const string TestNetwork = "window.general.testNetwork";
-    public const string TestTimeout = "window.general.testTimeout";
-    public const string TestFailed = "message.general.testFailed";
+    public const string TestProvider = "window.general.test_provider";
+    public const string TestUsage = "window.general.test_usage";
+    public const string TestRunning = "window.general.test_running";
+    public const string TestResultTitle = "window.general.test_result_title";
+    public const string TestSucceeded = "window.general.test_succeeded";
+    public const string TestMissingKey = "window.general.test_missing_key";
+    public const string TestRejected = "window.general.test_rejected";
+    public const string TestQuota = "window.general.test_quota";
+    public const string TestNetwork = "window.general.test_network";
+    public const string TestTimeout = "window.general.test_timeout";
+    public const string TestFailed = "message.general.test_failed";
 }
