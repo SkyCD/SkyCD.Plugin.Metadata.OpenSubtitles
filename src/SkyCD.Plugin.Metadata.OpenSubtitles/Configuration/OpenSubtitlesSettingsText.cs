@@ -15,20 +15,20 @@ internal static class OpenSubtitlesSettingsText
     // Plugin id from AssemblyInfo.cs; used only when the assembly falls outside the SkyCD.Plugin.* convention.
     private const string PluginId = "skycd.metadata-opensubtitles";
 
-    public const string ApiKey = "ui.ApiKey";
-    public const string Instructions = "ui.Instructions";
-    public const string ApiConsumers = "ui.ApiConsumers";
-    public const string SaveFailed = "ui.SaveFailed";
+    public const string ApiKey = "window.options.api_key";
+    public const string Instructions = "window.options.setup.instructions";
+    public const string ApiConsumers = "window.options.setup.link";
+    public const string SaveFailed = "message.options.save_failed";
 
-    public const string TestProvider = "ui.TestProvider";
-    public const string TestUsage = "ui.TestUsage";
-    public const string TestRunning = "ui.TestRunning";
-    public const string TestResultTitle = "ui.TestResultTitle";
-    public const string TestSucceeded = "ui.TestSucceeded";
-    public const string TestMissingKey = "ui.TestMissingKey";
-    public const string TestRejected = "ui.TestRejected";
-    public const string TestQuota = "ui.TestQuota";
-    public const string TestNetwork = "ui.TestNetwork";
-    public const string TestTimeout = "ui.TestTimeout";
-    public const string TestFailed = "ui.TestFailed";
+    public const string TestProvider = "window.options.test.button";
+    public const string TestUsage = "window.options.test.hint";
+    public const string TestRunning = "window.options.test.action";
+    public const string TestResultTitle = "dialog.test.title";
+    public const string TestSucceeded = "message.test.succeeded";
+    public const string TestMissingKey = "message.test.missing_key";
+    public const string TestRejected = "message.test.rejected";
+    public const string TestQuota = "message.test.quota";
+    public const string TestNetwork = "message.test.network";
+    public const string TestTimeout = "message.test.timeout";
+    public const string TestFailed = "message.test.failed";
 }

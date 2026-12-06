@@ -66,8 +66,8 @@ public sealed class SettingsCatalogTests
     {
         var english = Parse(RegisteredCatalog().GetCatalog("en")!);
 
-        Assert.Contains("1. Open the link below", english["ui.Instructions"]);
-        Assert.Contains("3. Paste the key into", english["ui.Instructions"]);
+        Assert.Contains("1. Open the link below", english["window.options.setup.instructions"]);
+        Assert.Contains("3. Paste the key into", english["window.options.setup.instructions"]);
     }
 
     [Fact]
@@ -102,7 +102,34 @@ public sealed class SettingsCatalogTests
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
     }
 
-    private static Dictionary<string, string?> Parse(string yaml) =>
-        new DeserializerBuilder().WithDuplicateKeyChecking().Build()
-            .Deserialize<Dictionary<string, string?>>(yaml);
+    private static Dictionary<string, string?> Parse(string yaml)
+    {
+        var parsed = new DeserializerBuilder().WithDuplicateKeyChecking().Build()
+            .Deserialize<Dictionary<string, object?>>(yaml);
+        var flat = new Dictionary<string, string?>(StringComparer.Ordinal);
+        Flatten(parsed, null, flat);
+        return flat;
+    }
+
+    private static void Flatten(IDictionary<string, object?> node, string? prefix, Dictionary<string, string?> flat)
+    {
+        foreach (var pair in node)
+        {
+            var key = prefix is null ? pair.Key : prefix + "." + pair.Key;
+            if (pair.Value is IDictionary<object, object> children)
+            {
+                var nested = new Dictionary<string, object?>(StringComparer.Ordinal);
+                foreach (var child in children)
+                {
+                    nested.Add((string)child.Key, child.Value);
+                }
+
+                Flatten(nested, key, flat);
+            }
+            else
+            {
+                flat[key] = pair.Value?.ToString();
+            }
+        }
+    }
 }
