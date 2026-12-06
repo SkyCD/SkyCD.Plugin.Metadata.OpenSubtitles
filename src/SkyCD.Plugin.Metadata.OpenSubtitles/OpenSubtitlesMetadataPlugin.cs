@@ -42,13 +42,17 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
 
     public void InitializeDialogApi(IHostDialogApi api) => dialogApi = api;
 
-    public IReadOnlyDictionary<string, string> GetTranslations() => OpenSubtitlesSettingsText.Catalogs;
+    private static readonly EmbeddedTranslationCatalog Catalogs =
+        new(typeof(OpenSubtitlesMetadataPlugin).Assembly, "SkyCD.Plugin.Metadata.OpenSubtitles.Translations.");
 
-    /// <summary>Cultures with an embedded catalog. Implements the SDK#38 contract once released.</summary>
-    public IReadOnlySet<string> GetSupportedCultures() => OpenSubtitlesSettingsText.GetSupportedCultures();
+    /// <inheritdoc />
+    public IReadOnlyDictionary<string, string> GetTranslations() => Catalogs.GetTranslations();
 
-    /// <summary>One embedded YAML catalog, or null so the host falls back to English.</summary>
-    public string? GetCatalog(string cultureName) => OpenSubtitlesSettingsText.GetCatalog(cultureName);
+    /// <inheritdoc />
+    public IReadOnlySet<string> GetSupportedCultures() => Catalogs.GetSupportedCultures();
+
+    /// <inheritdoc />
+    public string? GetCatalog(string cultureName) => Catalogs.GetCatalog(cultureName);
 
     public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default)
