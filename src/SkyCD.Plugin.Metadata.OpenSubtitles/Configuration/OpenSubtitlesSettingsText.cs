@@ -16,8 +16,8 @@ internal static class OpenSubtitlesSettingsText
     private const string PluginId = "skycd.metadata-opensubtitles";
 
     public const string ApiKey = "window.options.api_key";
-    public const string Instructions = "window.options.instructions";
-    public const string ApiConsumers = "window.options.api_consumers";
+    public const string Instructions = "window.options.setup.instructions";
+    public const string ApiConsumers = "window.options.setup.link";
     public const string SaveFailed = "message.options.save_failed";
 
     public const string TestProvider = "window.options.test.button";
