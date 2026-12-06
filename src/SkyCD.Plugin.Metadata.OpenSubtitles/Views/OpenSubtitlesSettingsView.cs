@@ -45,7 +45,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         Bind(SpacingProperty, this.GetResourceObservable("SkySpaceSm"));
 
         var label = new TextBlock();
-        label.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.ApiKey));
+        label.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.ApiKey));
         AutomationProperties.SetLabeledBy(apiKey, label);
         test = new Button
         {
@@ -66,7 +66,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         field.Bind(SpacingProperty, field.GetResourceObservable("SkySpaceXxs"));
 
         var usage = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        usage.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.TestUsage));
+        usage.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.TestUsage));
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
         spinner = new Arc
@@ -87,12 +87,12 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         spinnerTimer.Tick += (_, _) => spinnerAngle.Angle = (spinnerAngle.Angle + 30) % 360;
 
         var instructions = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        instructions.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Instructions));
+        instructions.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.Instructions));
         var link = new HyperlinkButton
         {
             NavigateUri = new Uri("https://www.opensubtitles.com/en/consumers")
         };
-        link.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.ApiConsumers));
+        link.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.ApiConsumers));
 
         Children.Add(field);
         Children.Add(usage);
@@ -123,7 +123,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return LocalizationService.Current.Get(OpenSubtitlesSettingsText.SaveFailed);
+            return OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.SaveFailed);
         }
     }
 
@@ -156,13 +156,13 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
     private void BindTestContent(string key)
     {
         testContentBinding?.Dispose();
-        testContentBinding = test.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(key));
+        testContentBinding = test.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, key));
     }
 
     private void BindTestName(string key)
     {
         testNameBinding?.Dispose();
-        testNameBinding = test.Bind(AutomationProperties.NameProperty, TranslateExtension.CreateBinding(key));
+        testNameBinding = test.Bind(AutomationProperties.NameProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, key));
     }
 
     private void ShowStatus(string? textKey)
@@ -170,7 +170,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         statusBinding?.Dispose();
         status.IsVisible = textKey is not null;
         statusBinding = textKey is null ? null :
-            status.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(textKey));
+            status.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, textKey));
     }
 
     private void SetTesting(bool testing)
@@ -204,8 +204,8 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         try
         {
             await dialogApi.AskAsync(new QuestionRequest(
-                LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestResultTitle),
-                LocalizationService.Current.Get(resultKey),
+                OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestResultTitle),
+                OpenSubtitlesSettingsText.Text.Get(resultKey),
                 QuestionButtons.Ok));
         }
         catch (Exception)

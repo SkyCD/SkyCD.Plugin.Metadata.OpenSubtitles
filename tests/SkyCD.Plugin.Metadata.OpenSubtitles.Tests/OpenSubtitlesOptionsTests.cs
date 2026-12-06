@@ -30,7 +30,7 @@ public sealed class OpenSubtitlesOptionsTests
         using var host = ShowPage(new RecordingDialogApi(), (_, _) => Task.FromResult(OpenSubtitlesSettingsText.TestSucceeded));
 
         var localization = LocalizationService.Current;
-        var instructions = localization.Get(OpenSubtitlesSettingsText.Instructions);
+        var instructions = OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.Instructions);
         var text = Assert.Single(host.Window.GetVisualDescendants().OfType<TextBlock>(),
             candidate => candidate.Text == instructions);
         Assert.True(text.IsEffectivelyVisible);
@@ -39,7 +39,7 @@ public sealed class OpenSubtitlesOptionsTests
         var link = Assert.Single(host.Window.GetVisualDescendants().OfType<HyperlinkButton>());
         Assert.True(link.IsEffectivelyVisible);
         Assert.True(link.Focusable);
-        Assert.Equal(localization.Get(OpenSubtitlesSettingsText.ApiConsumers), link.Content);
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.ApiConsumers), link.Content);
         Assert.Equal(link.Content, Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(link).GetName());
         Assert.Equal(new Uri("https://www.opensubtitles.com/en/consumers"), link.NavigateUri);
     }
@@ -66,7 +66,7 @@ public sealed class OpenSubtitlesOptionsTests
         Assert.Equal("secret-key", testedKey);
         Assert.IsType<Arc>(button.Content);
         Assert.False(button.IsEnabled);
-        Assert.Equal(LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestRunning),
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestRunning),
             AutomationProperties.GetName(button));
 
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -77,8 +77,8 @@ public sealed class OpenSubtitlesOptionsTests
         PumpUntil(() => dialogs.Questions.Count > 0, "the result dialog never appeared");
 
         var question = Assert.Single(dialogs.Questions);
-        Assert.Equal(LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestResultTitle), question.Title);
-        Assert.Equal(LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestSucceeded), question.Question);
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestResultTitle), question.Title);
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestSucceeded), question.Question);
         Assert.Equal(QuestionButtons.Ok, question.Buttons);
         PumpUntil(() => button.Content is not Arc && button.IsEnabled, "the test button was not restored");
     }
@@ -93,8 +93,8 @@ public sealed class OpenSubtitlesOptionsTests
         PumpUntil(() => dialogs.Questions.Count > 0, "the failure dialog never appeared");
 
         var question = Assert.Single(dialogs.Questions);
-        Assert.Equal(LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestResultTitle), question.Title);
-        Assert.Equal(LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestFailed), question.Question);
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestResultTitle), question.Title);
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestFailed), question.Question);
         PumpUntil(() => host.Button.Content is not Arc && host.Button.IsEnabled,
             "the test button was not restored");
     }
@@ -108,7 +108,7 @@ public sealed class OpenSubtitlesOptionsTests
         host.Button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         PumpUntil(() => dialogs.Questions.Count > 0, "the missing key dialog never appeared");
 
-        Assert.Equal(LocalizationService.Current.Get(OpenSubtitlesSettingsText.TestMissingKey),
+        Assert.Equal(OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestMissingKey),
             Assert.Single(dialogs.Questions).Question);
         PumpUntil(() => host.Button.Content is not Arc && host.Button.IsEnabled,
             "the test button was not restored");
