@@ -7,17 +7,20 @@ window:
       2. Puslapyje „API Consumers“ užregistruokite „SkyCD“ kaip programą ir nukopijuokite gautą raktą.
       3. Įklijuokite raktą į aukščiau esantį „OpenSubtitles“ API rakto lauką. Paspauskite „Išbandyti“, tada „Įrašyti“.
     api_consumers: Atverti „OpenSubtitles“ rakto kūrimo puslapį
-    test_provider: Išbandyti
-    test_usage: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
-    test_running: Bandomas „OpenSubtitles“ API raktas…
-    test_result_title: „OpenSubtitles“ bandymas
-    test_succeeded: „OpenSubtitles“ priėmė API raktą.
-    test_missing_key: Norėdami išbandyti, įveskite API raktą.
-    test_rejected: „OpenSubtitles“ atmetė užklausą. Patikrinkite API raktą ir paskyros būseną.
-    test_quota: „OpenSubtitles“ pranešė apie naudojimo arba užklausų dažnio ribą. Patikrinkite kvotą arba bandykite vėliau.
-    test_network: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
-    test_timeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
+    test: Išbandyti
+    test_hint: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
+    testing: Bandomas „OpenSubtitles“ API raktas…
+dialog:
+  test:
+    title: „OpenSubtitles“ bandymas
 message:
   options:
     save_failed: Nepavyko įrašyti „OpenSubtitles“ API rakto.
-    test_failed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.
+  test:
+    succeeded: „OpenSubtitles“ priėmė API raktą.
+    missing_key: Norėdami išbandyti, įveskite API raktą.
+    rejected: „OpenSubtitles“ atmetė užklausą. Patikrinkite API raktą ir paskyros būseną.
+    quota: „OpenSubtitles“ pranešė apie naudojimo arba užklausų dažnio ribą. Patikrinkite kvotą arba bandykite vėliau.
+    network: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
+    timeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
+    failed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.
