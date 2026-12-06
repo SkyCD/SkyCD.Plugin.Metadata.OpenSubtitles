@@ -7,9 +7,10 @@ window:
       2. On the API Consumers page, register SkyCD as an app and copy the key it gives you.
       3. Paste the key into the OpenSubtitles API key field above. Select Test to check it, then select Save.
     api_consumers: Get an OpenSubtitles API key
-    test: Test
-    test_hint: The test sends a short OpenSubtitles search request, which may use your API quota.
-    testing: Testing the OpenSubtitles API key…
+    test:
+      button: Test
+      hint: The test sends a short OpenSubtitles search request, which may use your API quota.
+      action: Testing the OpenSubtitles API key…
 dialog:
   test:
     title: OpenSubtitles test

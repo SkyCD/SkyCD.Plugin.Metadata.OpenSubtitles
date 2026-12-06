@@ -7,9 +7,10 @@ window:
       2. Puslapyje „API Consumers“ užregistruokite „SkyCD“ kaip programą ir nukopijuokite gautą raktą.
       3. Įklijuokite raktą į aukščiau esantį „OpenSubtitles“ API rakto lauką. Paspauskite „Išbandyti“, tada „Įrašyti“.
     api_consumers: Atverti „OpenSubtitles“ rakto kūrimo puslapį
-    test: Išbandyti
-    test_hint: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
-    testing: Bandomas „OpenSubtitles“ API raktas…
+    test:
+      button: Išbandyti
+      hint: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
+      action: Bandomas „OpenSubtitles“ API raktas…
 dialog:
   test:
     title: „OpenSubtitles“ bandymas

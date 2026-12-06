@@ -20,9 +20,9 @@ internal static class OpenSubtitlesSettingsText
     public const string ApiConsumers = "window.options.api_consumers";
     public const string SaveFailed = "message.options.save_failed";
 
-    public const string TestProvider = "window.options.test";
-    public const string TestUsage = "window.options.test_hint";
-    public const string TestRunning = "window.options.testing";
+    public const string TestProvider = "window.options.test.button";
+    public const string TestUsage = "window.options.test.hint";
+    public const string TestRunning = "window.options.test.action";
     public const string TestResultTitle = "dialog.test.title";
     public const string TestSucceeded = "message.test.succeeded";
     public const string TestMissingKey = "message.test.missing_key";
