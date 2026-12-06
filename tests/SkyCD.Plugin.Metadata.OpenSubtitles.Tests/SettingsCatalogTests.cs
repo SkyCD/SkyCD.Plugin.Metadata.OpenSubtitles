@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
+using SkyCD.SDK.Localization;
 using Xunit;
 using YamlDotNet.Serialization;
 
@@ -13,48 +14,48 @@ public sealed class SettingsCatalogTests
     [Fact]
     public void SupportedCulturesAreEnglishAndLithuanian()
     {
-        Assert.Equivalent(new[] { "en", "lt" }, new OpenSubtitlesMetadataPlugin().GetSupportedCultures());
+        Assert.Equivalent(new[] { "en", "lt" }, RegisteredCatalog().GetSupportedCultures());
     }
 
     [Fact]
     public void CatalogServesOnlyTheRequestedLanguage()
     {
-        var plugin = new OpenSubtitlesMetadataPlugin();
+        var catalogs = RegisteredCatalog();
 
-        Assert.Contains("OpenSubtitles API key", plugin.GetCatalog("en"));
-        Assert.DoesNotContain("API raktas", plugin.GetCatalog("en"));
-        Assert.Contains("API raktas", plugin.GetCatalog("lt"));
+        Assert.Contains("OpenSubtitles API key", catalogs.GetCatalog("en"));
+        Assert.DoesNotContain("API raktas", catalogs.GetCatalog("en"));
+        Assert.Contains("API raktas", catalogs.GetCatalog("lt"));
     }
 
     [Fact]
     public void UnknownCultureReturnsNullSoTheHostFallsBackToEnglish()
     {
-        Assert.Null(new OpenSubtitlesMetadataPlugin().GetCatalog("fr"));
+        Assert.Null(RegisteredCatalog().GetCatalog("fr"));
     }
 
     [Fact]
     public void BlankCultureIsRejected()
     {
-        Assert.Throws<ArgumentException>(() => new OpenSubtitlesMetadataPlugin().GetCatalog(" "));
+        Assert.Throws<ArgumentException>(() => RegisteredCatalog().GetCatalog(" "));
     }
 
     [Fact]
     public void CatalogsMatchTheEmbeddedDocuments()
     {
-        var plugin = new OpenSubtitlesMetadataPlugin();
-        var catalogs = plugin.GetTranslations();
+        var catalogs = RegisteredCatalog();
+        var translations = new OpenSubtitlesMetadataPlugin().GetTranslations();
 
-        Assert.Equivalent(new[] { "en", "lt" }, catalogs.Keys);
-        Assert.Equal(plugin.GetCatalog("en"), catalogs["en"]);
-        Assert.Equal(plugin.GetCatalog("lt"), catalogs["lt"]);
+        Assert.Equivalent(new[] { "en", "lt" }, translations.Keys);
+        Assert.Equal(catalogs.GetCatalog("en"), translations["en"]);
+        Assert.Equal(catalogs.GetCatalog("lt"), translations["lt"]);
     }
 
     [Fact]
     public void CatalogsParseToIdenticalFlatKeySets()
     {
-        var plugin = new OpenSubtitlesMetadataPlugin();
-        var english = Parse(plugin.GetCatalog("en")!);
-        var lithuanian = Parse(plugin.GetCatalog("lt")!);
+        var catalogs = RegisteredCatalog();
+        var english = Parse(catalogs.GetCatalog("en")!);
+        var lithuanian = Parse(catalogs.GetCatalog("lt")!);
 
         Assert.Equivalent(english.Keys, lithuanian.Keys);
         Assert.All(english.Values, value => Assert.NotNull(value));
@@ -63,7 +64,7 @@ public sealed class SettingsCatalogTests
     [Fact]
     public void MultiLineInstructionsKeepTheirLines()
     {
-        var english = Parse(new OpenSubtitlesMetadataPlugin().GetCatalog("en")!);
+        var english = Parse(RegisteredCatalog().GetCatalog("en")!);
 
         Assert.Contains("1. Open the link below", english["ui.Instructions"]);
         Assert.Contains("3. Paste the key into", english["ui.Instructions"]);
@@ -72,7 +73,7 @@ public sealed class SettingsCatalogTests
     [Fact]
     public void EnglishCatalogCoversEverySettingsKey()
     {
-        var english = Parse(new OpenSubtitlesMetadataPlugin().GetCatalog("en")!);
+        var english = Parse(RegisteredCatalog().GetCatalog("en")!);
         const string scope = "plugins.skycd.metadata-opensubtitles.";
         var fields = typeof(OpenSubtitlesSettingsText).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.IsLiteral)
@@ -84,6 +85,21 @@ public sealed class SettingsCatalogTests
             Assert.StartsWith(scope, key);
             Assert.True(english.ContainsKey(key[scope.Length..]), $"Missing key: {key}");
         }
+    }
+
+    private static EmbeddedTranslationCatalog RegisteredCatalog()
+    {
+        var plugin = new OpenSubtitlesMetadataPlugin();
+        var registry = new RecordingRegistry();
+        plugin.InitializeTranslationRegistry(registry);
+        return Assert.IsType<EmbeddedTranslationCatalog>(registry.Registered);
+    }
+
+    private sealed class RecordingRegistry : ITranslationRegistry
+    {
+        public EmbeddedTranslationCatalog? Registered { get; private set; }
+
+        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
     }
 
     private static Dictionary<string, string?> Parse(string yaml) =>
