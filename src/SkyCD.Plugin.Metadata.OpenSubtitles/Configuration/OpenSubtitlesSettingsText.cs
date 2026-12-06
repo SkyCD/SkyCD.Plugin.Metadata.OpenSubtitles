@@ -15,20 +15,20 @@ internal static class OpenSubtitlesSettingsText
     // Plugin id from AssemblyInfo.cs; used only when the assembly falls outside the SkyCD.Plugin.* convention.
     private const string PluginId = "skycd.metadata-opensubtitles";
 
-    public const string ApiKey = "ui.ApiKey";
-    public const string Instructions = "ui.Instructions";
-    public const string ApiConsumers = "ui.ApiConsumers";
-    public const string SaveFailed = "ui.SaveFailed";
+    public const string ApiKey = "window.general.apiKey";
+    public const string Instructions = "window.general.instructions";
+    public const string ApiConsumers = "window.general.apiConsumers";
+    public const string SaveFailed = "message.general.saveFailed";
 
-    public const string TestProvider = "ui.TestProvider";
-    public const string TestUsage = "ui.TestUsage";
-    public const string TestRunning = "ui.TestRunning";
-    public const string TestResultTitle = "ui.TestResultTitle";
-    public const string TestSucceeded = "ui.TestSucceeded";
-    public const string TestMissingKey = "ui.TestMissingKey";
-    public const string TestRejected = "ui.TestRejected";
-    public const string TestQuota = "ui.TestQuota";
-    public const string TestNetwork = "ui.TestNetwork";
-    public const string TestTimeout = "ui.TestTimeout";
-    public const string TestFailed = "ui.TestFailed";
+    public const string TestProvider = "window.general.testProvider";
+    public const string TestUsage = "window.general.testUsage";
+    public const string TestRunning = "window.general.testRunning";
+    public const string TestResultTitle = "window.general.testResultTitle";
+    public const string TestSucceeded = "window.general.testSucceeded";
+    public const string TestMissingKey = "window.general.testMissingKey";
+    public const string TestRejected = "window.general.testRejected";
+    public const string TestQuota = "window.general.testQuota";
+    public const string TestNetwork = "window.general.testNetwork";
+    public const string TestTimeout = "window.general.testTimeout";
+    public const string TestFailed = "message.general.testFailed";
 }

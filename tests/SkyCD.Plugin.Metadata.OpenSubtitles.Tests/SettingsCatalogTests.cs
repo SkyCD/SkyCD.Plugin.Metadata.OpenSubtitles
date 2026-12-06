@@ -66,8 +66,8 @@ public sealed class SettingsCatalogTests
     {
         var english = Parse(RegisteredCatalog().GetCatalog("en")!);
 
-        Assert.Contains("1. Open the link below", english["ui.Instructions"]);
-        Assert.Contains("3. Paste the key into", english["ui.Instructions"]);
+        Assert.Contains("1. Open the link below", english["window.general.instructions"]);
+        Assert.Contains("3. Paste the key into", english["window.general.instructions"]);
     }
 
     [Fact]

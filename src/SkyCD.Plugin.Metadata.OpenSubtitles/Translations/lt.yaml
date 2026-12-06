@@ -1,19 +1,19 @@
-ui.ApiKey: „OpenSubtitles“ API raktas
-ui.Instructions: |-
+window.general.apiKey: „OpenSubtitles“ API raktas
+window.general.instructions: |-
   „SkyCD“ reikia API rakto, kad galėtų ieškoti tinkamų subtitrų svetainėje „OpenSubtitles“.
   1. Atverkite toliau pateiktą nuorodą ir prisijunkite arba susikurkite „OpenSubtitles“ paskyrą.
   2. Puslapyje „API Consumers“ užregistruokite „SkyCD“ kaip programą ir nukopijuokite gautą raktą.
   3. Įklijuokite raktą į aukščiau esantį „OpenSubtitles“ API rakto lauką. Paspauskite „Išbandyti“, tada „Įrašyti“.
-ui.ApiConsumers: Atverti „OpenSubtitles“ rakto kūrimo puslapį
-ui.SaveFailed: Nepavyko įrašyti „OpenSubtitles“ API rakto.
-ui.TestProvider: Išbandyti
-ui.TestUsage: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
-ui.TestRunning: Bandomas „OpenSubtitles“ API raktas…
-ui.TestResultTitle: „OpenSubtitles“ bandymas
-ui.TestSucceeded: „OpenSubtitles“ priėmė API raktą.
-ui.TestMissingKey: Norėdami išbandyti, įveskite API raktą.
-ui.TestRejected: „OpenSubtitles“ atmetė užklausą. Patikrinkite API raktą ir paskyros būseną.
-ui.TestQuota: „OpenSubtitles“ pranešė apie naudojimo arba užklausų dažnio ribą. Patikrinkite kvotą arba bandykite vėliau.
-ui.TestNetwork: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
-ui.TestTimeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
-ui.TestFailed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.
+window.general.apiConsumers: Atverti „OpenSubtitles“ rakto kūrimo puslapį
+message.general.saveFailed: Nepavyko įrašyti „OpenSubtitles“ API rakto.
+window.general.testProvider: Išbandyti
+window.general.testUsage: Bandymas siunčia trumpą „OpenSubtitles“ paieškos užklausą, kuri gali sumažinti jūsų API kvotą.
+window.general.testRunning: Bandomas „OpenSubtitles“ API raktas…
+window.general.testResultTitle: „OpenSubtitles“ bandymas
+window.general.testSucceeded: „OpenSubtitles“ priėmė API raktą.
+window.general.testMissingKey: Norėdami išbandyti, įveskite API raktą.
+window.general.testRejected: „OpenSubtitles“ atmetė užklausą. Patikrinkite API raktą ir paskyros būseną.
+window.general.testQuota: „OpenSubtitles“ pranešė apie naudojimo arba užklausų dažnio ribą. Patikrinkite kvotą arba bandykite vėliau.
+window.general.testNetwork: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
+window.general.testTimeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
+message.general.testFailed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.
