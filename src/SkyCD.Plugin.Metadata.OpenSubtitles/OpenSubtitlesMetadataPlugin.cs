@@ -14,16 +14,17 @@ using SkyCD.SDK.Localization;
 namespace SkyCD.Plugin.Metadata.OpenSubtitles;
 
 public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapability, IPluginConfigurationCapability,
-    IHostDialogConsumer, ILocalizationPluginCapability, ITranslationRegistryConsumer
+    ILocalizationPluginCapability, ITranslationRegistryConsumer
 {
     private const string Id = "opensubtitles";
     private readonly OpenSubtitlesSettings settings = new();
     private readonly Func<string?> readKey;
     private readonly Func<string?, string?, CancellationToken, Task<OpenSubtitlesVideoLookup.VideoMatch?>> lookup;
-    private IHostDialogApi? dialogApi;
+    private readonly IHostDialogService? dialogApi;
 
-    public OpenSubtitlesMetadataPlugin()
+    public OpenSubtitlesMetadataPlugin(IHostDialogService? dialogApi = null)
     {
+        this.dialogApi = dialogApi;
         readKey = settings.ReadKey;
         lookup = OpenSubtitlesVideoLookup.FindAsync;
     }
@@ -39,8 +40,6 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
     public string DisplayName => "OpenSubtitles";
     public IReadOnlyList<string> KnownHosts => ["opensubtitles.com"];
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations => [new(Id, DisplayName)];
-
-    public void InitializeDialogApi(IHostDialogApi api) => dialogApi = api;
 
     private static readonly EmbeddedTranslationCatalog Catalogs =
         new(typeof(OpenSubtitlesMetadataPlugin).Assembly, "SkyCD.Plugin.Metadata.OpenSubtitles.Translations.");

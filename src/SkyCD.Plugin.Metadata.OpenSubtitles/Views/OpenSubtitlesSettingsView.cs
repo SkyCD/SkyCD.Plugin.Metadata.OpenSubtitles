@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.UI.Configuration;
+using SkyCD.UI.Controls.Inputs;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
@@ -19,7 +20,7 @@ namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSettings
 {
     private readonly OpenSubtitlesSettings settings;
-    private readonly IHostDialogApi? dialogApi;
+    private readonly IHostDialogService? dialogApi;
     private readonly Func<string?, CancellationToken, Task<string>> testKey;
     private readonly TextBox apiKey;
     private readonly Button test;
@@ -34,7 +35,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
     private string? preparedKey;
     private bool pageClosed;
 
-    public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings, IHostDialogApi? dialogApi = null,
+    public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings, IHostDialogService? dialogApi = null,
         Func<string?, CancellationToken, Task<string>>? testKey = null)
     {
         this.settings = settings;
@@ -44,9 +45,6 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         VerticalAlignment = VerticalAlignment.Top;
         Bind(SpacingProperty, this.GetResourceObservable("SkySpaceSm"));
 
-        var label = new TextBlock();
-        label.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.ApiKey));
-        AutomationProperties.SetLabeledBy(apiKey, label);
         test = new Button
         {
             Name = "OpenSubtitlesTestButton",
@@ -55,15 +53,9 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         };
         BindTestContent(OpenSubtitlesSettingsText.TestProvider);
         BindTestName(OpenSubtitlesSettingsText.TestProvider);
-        var keyRow = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Children = { apiKey, test }
-        };
-        Grid.SetColumn(test, 1);
-        keyRow.Bind(Grid.ColumnSpacingProperty, keyRow.GetResourceObservable("SkySpaceSm"));
-        var field = new StackPanel { Children = { label, keyRow } };
-        field.Bind(SpacingProperty, field.GetResourceObservable("SkySpaceXxs"));
+        var field = new LabeledInput { Editor = apiKey, Action = test };
+        field.Bind(LabeledInput.LabelProperty,
+            TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.ApiKey));
 
         var usage = new TextBlock { TextWrapping = TextWrapping.Wrap };
         usage.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.TestUsage));

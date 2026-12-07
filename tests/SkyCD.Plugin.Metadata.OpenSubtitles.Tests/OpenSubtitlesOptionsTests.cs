@@ -179,7 +179,7 @@ public sealed class OpenSubtitlesOptionsTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private sealed class RecordingDialogApi : IHostDialogApi
+    private sealed class RecordingDialogApi : IHostDialogService
     {
         public List<QuestionRequest> Questions { get; } = new();
 
@@ -189,7 +189,8 @@ public sealed class OpenSubtitlesOptionsTests
             return Task.FromResult(QuestionResult.Ok);
         }
 
-        public Task ShowAsync(HostWindowRequest request) => Task.CompletedTask;
+        public Task<QuestionResult> ShowAsync(string title, int width, int height,
+            Func<Action<QuestionResult>, object> createContent) => Task.FromResult(QuestionResult.Cancel);
     }
 
     private sealed class CatalogProvider(IReadOnlyDictionary<string, string> catalogs) : ITranslationProvider
