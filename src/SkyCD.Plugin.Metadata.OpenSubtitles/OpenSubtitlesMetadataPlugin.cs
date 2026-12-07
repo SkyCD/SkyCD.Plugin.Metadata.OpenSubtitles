@@ -21,9 +21,11 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
     private readonly Func<string?> readKey;
     private readonly Func<string?, string?, CancellationToken, Task<OpenSubtitlesVideoLookup.VideoMatch?>> lookup;
     private readonly IHostDialogService? dialogApi;
+    private readonly ITranslationProvider? translations;
 
-    public OpenSubtitlesMetadataPlugin(IHostDialogService? dialogApi = null)
+    public OpenSubtitlesMetadataPlugin(ITranslationProvider? translations = null, IHostDialogService? dialogApi = null)
     {
+        this.translations = translations;
         this.dialogApi = dialogApi;
         readKey = settings.ReadKey;
         lookup = OpenSubtitlesVideoLookup.FindAsync;
@@ -63,7 +65,7 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
 
         OpenSubtitlesSettingsView? view = null;
         return Task.FromResult(new PluginConfigurationPage(
-            () => view = new OpenSubtitlesSettingsView(settings, dialogApi),
+            () => view = new OpenSubtitlesSettingsView(settings, dialogApi, translations: translations),
             token =>
             {
                 token.ThrowIfCancellationRequested();
