@@ -39,9 +39,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.23, 3.0.0-alpha.23]",
-        "resolved": "3.0.0-alpha.23",
-        "contentHash": "5RIQ04mlSNijrvsbKkqWcgQSWV0Ehboo9aGTX4fCf6SIV823sgWIwSV84e57sMTXctDJcdE4LRwfLuixR0831A=="
+        "requested": "[3.0.0-alpha.32, 3.0.0-alpha.32]",
+        "resolved": "3.0.0-alpha.32",
+        "contentHash": "FFhla5wPSmgjszVdpTv4MnimbfwcDeUeTjEqBSElExx2bpHIx+zSYELx8//XC03uMHTtyUBKvqvkqdIJH2plKw=="
       },
       "xunit.runner.visualstudio": {
         "type": "Direct",
@@ -187,6 +187,19 @@
         "dependencies": {
           "I18Next.Net": "2.0.0",
           "YamlDotNet": "18.1.0"
+        }
+      },
+      "IconifyBundle": {
+        "type": "Transitive",
+        "resolved": "0.3.1",
+        "contentHash": "vrF8hdcHyiojdPtznbv2+QVujk/EE0As9iZjsDNH8szzq+NuI3UcNE5ls/SXkS8o6ztfVDVakTI4+/oeHwlUGg=="
+      },
+      "IconifyBundle.Twemoji": {
+        "type": "Transitive",
+        "resolved": "0.3.1",
+        "contentHash": "Tr3eKcpElFbxmZh895ZNedukR1LDij+rYuJsWBfFC2scRcsNb/z1Zj9Ctn83KN+nZDO0vqtjtX3TQtzl6oIYhQ==",
+        "dependencies": {
+          "IconifyBundle": "0.3.1"
         }
       },
       "IconPacks.Avalonia": {
@@ -976,6 +989,7 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "Couchbase.Lite": "[4.1.3, )",
+          "IconifyBundle.Twemoji": "[0.3.1, )",
           "SkyCD.Couchbase": "[1.0.0, )",
           "SkyCD.Formatting": "[1.0.0, )",
           "SkyCD.UI": "[1.0.0, )"
@@ -999,7 +1013,7 @@
       "skycd.plugin.filter.aicontent.contracts": {
         "type": "Project",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.23, 3.0.0-alpha.23]"
+          "SkyCD.SDK": "[3.0.0-alpha.32, 3.0.0-alpha.32]"
         }
       },
       "skycd.plugin.host": {
@@ -1007,7 +1021,7 @@
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "[11.0.0, )",
           "SkyCD.Plugin.Filter.AiContent.Contracts": "[1.0.0, )",
-          "SkyCD.SDK": "[3.0.0-alpha.23, 3.0.0-alpha.23]"
+          "SkyCD.SDK": "[3.0.0-alpha.32, 3.0.0-alpha.32]"
         }
       },
       "skycd.plugin.metadata.opensubtitles": {
@@ -1033,7 +1047,7 @@
           "SkyCD.Logging": "[1.0.0, )",
           "SkyCD.Plugin.Feature.Translation.Contracts": "[0.2.0, 0.2.0]",
           "SkyCD.Plugin.Host": "[1.0.0, )",
-          "SkyCD.SDK": "[3.0.0-alpha.23, 3.0.0-alpha.23]",
+          "SkyCD.SDK": "[3.0.0-alpha.32, 3.0.0-alpha.32]",
           "System.Reflection.MetadataLoadContext": "[10.0.15, )"
         }
       },
@@ -1047,7 +1061,7 @@
           "IconPacks.Avalonia.Lucide": "[2.0.0, )",
           "SkyCD.Formatting": "[1.0.0, )",
           "SkyCD.Resource.Icons.Lobe": "[6.21.0, )",
-          "SkyCD.SDK": "[3.0.0-alpha.23, 3.0.0-alpha.23]",
+          "SkyCD.SDK": "[3.0.0-alpha.32, 3.0.0-alpha.32]",
           "SmartFormat": "[3.6.2, )",
           "YamlDotNet": "[18.1.0, )"
         }

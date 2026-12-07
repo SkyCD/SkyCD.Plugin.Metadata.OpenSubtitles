@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
+using SkyCD.SDK.Localization;
 using SkyCD.UI.Configuration;
 using SkyCD.UI.Localization;
 
@@ -19,7 +20,8 @@ namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSettings
 {
     private readonly OpenSubtitlesSettings settings;
-    private readonly IHostDialogApi? dialogApi;
+    private readonly ITranslationProvider text;
+    private readonly IHostDialogService? dialogApi;
     private readonly Func<string?, CancellationToken, Task<string>> testKey;
     private readonly TextBox apiKey;
     private readonly Button test;
@@ -34,10 +36,11 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
     private string? preparedKey;
     private bool pageClosed;
 
-    public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings, IHostDialogApi? dialogApi = null,
-        Func<string?, CancellationToken, Task<string>>? testKey = null)
+    public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings, IHostDialogService? dialogApi = null,
+        Func<string?, CancellationToken, Task<string>>? testKey = null, ITranslationProvider? translations = null)
     {
         this.settings = settings;
+        text = translations ?? new ScopedTranslationProvider(OpenSubtitlesSettingsText.Text);
         this.dialogApi = dialogApi;
         this.testKey = testKey ?? OpenSubtitlesKeyTest.RunAsync;
         apiKey = new TextBox { Text = settings.ReadKey(), PasswordChar = '●' };
@@ -123,7 +126,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.SaveFailed);
+            return text.Get(OpenSubtitlesSettingsText.SaveFailed);
         }
     }
 
@@ -204,8 +207,8 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         try
         {
             await dialogApi.AskAsync(new QuestionRequest(
-                OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.TestResultTitle),
-                OpenSubtitlesSettingsText.Text.Get(resultKey),
+                text.Get(OpenSubtitlesSettingsText.TestResultTitle),
+                text.Get(resultKey),
                 QuestionButtons.Ok));
         }
         catch (Exception)

@@ -13,6 +13,7 @@ using Avalonia.VisualTree;
 using SkyCD.Plugin.Metadata.OpenSubtitles;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
+using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Localization;
@@ -29,7 +30,6 @@ public sealed class OpenSubtitlesOptionsTests
     {
         using var host = ShowPage(new RecordingDialogApi(), (_, _) => Task.FromResult(OpenSubtitlesSettingsText.TestSucceeded));
 
-        var localization = LocalizationService.Current;
         var instructions = OpenSubtitlesSettingsText.Text.Get(OpenSubtitlesSettingsText.Instructions);
         var text = Assert.Single(host.Window.GetVisualDescendants().OfType<TextBlock>(),
             candidate => candidate.Text == instructions);
@@ -115,6 +115,37 @@ public sealed class OpenSubtitlesOptionsTests
     }
 
     [AvaloniaFact]
+    public async Task SettingsPageUsesTheInjectedProviderForResultDialogs()
+    {
+        var dialogs = new RecordingDialogApi();
+        var plugin = new OpenSubtitlesMetadataPlugin(new LookupProvider(), dialogs);
+        using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest
+        {
+            ConfigurationId = plugin.Configurations.Single().ConfigurationId
+        });
+        var view = Assert.IsType<OpenSubtitlesSettingsView>(page.Content);
+        var window = new Window { Content = view };
+        window.Show();
+        try
+        {
+            Assert.Single(view.GetVisualDescendants().OfType<TextBox>()).Text = string.Empty;
+            var button = Assert.Single(view.GetVisualDescendants().OfType<Button>(),
+                candidate => candidate.Name == "OpenSubtitlesTestButton");
+
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            PumpUntil(() => dialogs.Questions.Count > 0, "the missing key dialog never appeared");
+
+            var question = Assert.Single(dialogs.Questions);
+            Assert.Equal($"Injected: {OpenSubtitlesSettingsText.TestResultTitle}", question.Title);
+            Assert.Equal($"Injected: {OpenSubtitlesSettingsText.TestMissingKey}", question.Question);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void ClosingThePageCancelsTheTestWithoutShowingAResult()
     {
         var dialogs = new RecordingDialogApi();
@@ -179,7 +210,7 @@ public sealed class OpenSubtitlesOptionsTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private sealed class RecordingDialogApi : IHostDialogApi
+    private sealed class RecordingDialogApi : IHostDialogService
     {
         public List<QuestionRequest> Questions { get; } = new();
 
@@ -189,7 +220,15 @@ public sealed class OpenSubtitlesOptionsTests
             return Task.FromResult(QuestionResult.Ok);
         }
 
-        public Task ShowAsync(HostWindowRequest request) => Task.CompletedTask;
+        public Task<QuestionResult> ShowAsync(string title, int width, int height,
+            Func<Action<QuestionResult>, object> createContent) => Task.FromResult(QuestionResult.Cancel);
+    }
+
+    private sealed class LookupProvider : ITranslationProvider
+    {
+        public string Get(string key) => $"Injected: {key}";
+
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
     }
 
     private sealed class CatalogProvider(IReadOnlyDictionary<string, string> catalogs) : ITranslationProvider
