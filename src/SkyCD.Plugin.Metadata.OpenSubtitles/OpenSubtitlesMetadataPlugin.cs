@@ -13,7 +13,7 @@ using SkyCD.SDK.Localization;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles;
 
-public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapability, IPluginConfigurationCapability,
+public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConfigurationCapability,
     ILocalizationPluginCapability, ITranslationRegistryConsumer
 {
     private const string Id = "opensubtitles";
@@ -78,7 +78,7 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
             }));
     }
 
-    public async Task<OnlineMetadataResult> FetchAsync(OnlineMetadataRequest request,
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataRequest request,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -86,26 +86,26 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
         if (request.File is not { ContentType: { } contentType } file ||
             !contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
         {
-            return OnlineMetadataResult.Failure(Id, null, "A video source is required.");
+            return MetadataGatheringResult.Failure(Id, null, "A video source is required.");
         }
 
         var key = readKey();
         if (string.IsNullOrWhiteSpace(key))
         {
-            return OnlineMetadataResult.Failure(Id, null, "OpenSubtitles API key is missing.");
+            return MetadataGatheringResult.Failure(Id, null, "OpenSubtitles API key is missing.");
         }
 
         var hash = await OpenSubtitlesHash.ComputeAsync(file.Source, cancellationToken).ConfigureAwait(false);
         if (hash is null)
         {
-            return OnlineMetadataResult.Failure(Id, null, "The video source is unavailable or too small.");
+            return MetadataGatheringResult.Failure(Id, null, "The video source is unavailable or too small.");
         }
 
         var match = await lookup(hash, key, cancellationToken)
             .ConfigureAwait(false);
         if (match is null)
         {
-            return OnlineMetadataResult.Failure(Id, null, "No unambiguous OpenSubtitles release match.");
+            return MetadataGatheringResult.Failure(Id, null, "No unambiguous OpenSubtitles release match.");
         }
 
         var identity = new Dictionary<string, string>
@@ -117,6 +117,6 @@ public sealed class OpenSubtitlesMetadataPlugin : IOnlineMetadataSourceCapabilit
         {
             identity["SeriesImdbId"] = seriesId.ToString(CultureInfo.InvariantCulture);
         }
-        return OnlineMetadataResult.Success(Id, null, identity);
+        return MetadataGatheringResult.Success(Id, null, identity);
     }
 }
