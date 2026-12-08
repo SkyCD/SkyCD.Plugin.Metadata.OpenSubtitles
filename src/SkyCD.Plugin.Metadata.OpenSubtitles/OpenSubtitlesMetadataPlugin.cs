@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
@@ -78,12 +79,13 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             }));
     }
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataRequest request,
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(target);
         cancellationToken.ThrowIfCancellationRequested();
-        if (request.File is not { ContentType: { } contentType } file ||
+        if (target.Kind != MetadataTargetKind.FilePath || !Path.IsPathFullyQualified(target.Value) ||
+            !properties.TryGetValue("ContentType", out var contentType) ||
             !contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
         {
             return MetadataGatheringResult.Failure(Id, null, "A video source is required.");
@@ -95,7 +97,11 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             return MetadataGatheringResult.Failure(Id, null, "OpenSubtitles API key is missing.");
         }
 
-        var hash = await OpenSubtitlesHash.ComputeAsync(file.Source, cancellationToken).ConfigureAwait(false);
+        long? expectedLength = properties.TryGetValue("Length", out var size) &&
+                               long.TryParse(size, NumberStyles.None, CultureInfo.InvariantCulture, out var length)
+            ? length : null;
+        var hash = await OpenSubtitlesHash.ComputeFileAsync(target.Value, expectedLength, cancellationToken)
+            .ConfigureAwait(false);
         if (hash is null)
         {
             return MetadataGatheringResult.Failure(Id, null, "The video source is unavailable or too small.");
