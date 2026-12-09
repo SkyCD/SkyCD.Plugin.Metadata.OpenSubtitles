@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
@@ -79,17 +78,25 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             }));
     }
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
-        CancellationToken cancellationToken)
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.Lookup;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) =>
+        input.FileName is not null &&
+        properties.TryGetValue("ContentType", out var value) && value is string contentType &&
+        contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(Id));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+        MetadataGatheringInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(target);
         cancellationToken.ThrowIfCancellationRequested();
-        if (target.Kind != MetadataTargetKind.FilePath || !Path.IsPathFullyQualified(target.Value) ||
-            !properties.TryGetValue("ContentType", out var contentType) ||
-            !contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
-        {
-            return MetadataGatheringResult.Failure(Id, null, "A video source is required.");
-        }
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(Id);
 
         var key = readKey();
         if (string.IsNullOrWhiteSpace(key))
@@ -97,11 +104,13 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             return MetadataGatheringResult.Failure(Id, null, "OpenSubtitles API key is missing.");
         }
 
-        long? expectedLength = properties.TryGetValue("Length", out var size) &&
-                               long.TryParse(size, NumberStyles.None, CultureInfo.InvariantCulture, out var length)
-            ? length : null;
-        var hash = await OpenSubtitlesHash.ComputeFileAsync(target.Value, expectedLength, cancellationToken)
-            .ConfigureAwait(false);
+        var expectedLength = properties.TryGetValue("Length", out var size) ? size switch
+        {
+            long length => length,
+            string text when long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var length) => length,
+            _ => (long?)null
+        } : null;
+        var hash = await OpenSubtitlesHash.ComputeAsync(input, expectedLength, cancellationToken).ConfigureAwait(false);
         if (hash is null)
         {
             return MetadataGatheringResult.Failure(Id, null, "The video source is unavailable or too small.");
@@ -114,15 +123,12 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             return MetadataGatheringResult.Failure(Id, null, "No unambiguous OpenSubtitles release match.");
         }
 
-        var identity = new Dictionary<string, string>
-        {
-            ["ImdbId"] = match.ImdbId.ToString(CultureInfo.InvariantCulture),
-            ["Title"] = match.Title
-        };
+        properties["ImdbId"] = match.ImdbId.ToString(CultureInfo.InvariantCulture);
+        properties["Title"] = match.Title;
         if (match.SeriesImdbId is { } seriesId)
         {
-            identity["SeriesImdbId"] = seriesId.ToString(CultureInfo.InvariantCulture);
+            properties["SeriesImdbId"] = seriesId.ToString(CultureInfo.InvariantCulture);
         }
-        return MetadataGatheringResult.Success(Id, null, identity);
+        return MetadataGatheringResult.Success(Id);
     }
 }

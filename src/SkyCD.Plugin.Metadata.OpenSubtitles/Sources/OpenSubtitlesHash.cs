@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Win32.SafeHandles;
 using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Sources;
@@ -13,71 +12,32 @@ internal static class OpenSubtitlesHash
 {
     private const int BlockSize = 64 * 1024;
 
-    internal static async Task<string?> ComputeFileAsync(string path, long? expectedLength,
+    internal static async Task<string?> ComputeAsync(MetadataGatheringInput input, long? expectedLength,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.Read,
-                FileOptions.Asynchronous | FileOptions.RandomAccess);
-            var length = RandomAccess.GetLength(handle);
-            if (expectedLength is { } expected && length != expected) return null;
-            var hash = await ComputeAsync(new FileSource(handle, length), cancellationToken).ConfigureAwait(false);
-            return RandomAccess.GetLength(handle) == length ? hash : null;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
+            var source = input.Stream;
+            if (!source.CanSeek)
+                return null;
 
-    private sealed class FileSource(SafeFileHandle handle, long length) : IMediaSource
-    {
-        public long Length => length;
+            var length = source.Length;
+            if (length < 2 * BlockSize || (expectedLength is { } expected && length != expected))
+                return null;
 
-        public async ValueTask<ReadOnlyMemory<byte>> ReadAsync(long offset, int count,
-            CancellationToken cancellationToken)
-        {
-            var bytes = new byte[count];
-            var read = 0;
-            while (read < count)
-            {
-                var countRead = await RandomAccess.ReadAsync(handle, bytes.AsMemory(read), offset + read,
-                    cancellationToken).ConfigureAwait(false);
-                if (countRead == 0) break;
-                read += countRead;
-            }
+            var bytes = new byte[BlockSize];
+            using (var first = input.OpenFileStream(0, BlockSize))
+                await first.ReadExactlyAsync(bytes, cancellationToken).ConfigureAwait(false);
+            var hash = AddBlock((ulong)length, bytes);
 
-            return bytes.AsMemory(0, read);
+            using (var last = input.OpenFileStream(length - BlockSize, BlockSize))
+                await last.ReadExactlyAsync(bytes, cancellationToken).ConfigureAwait(false);
+
+            return source.Length == length ? AddBlock(hash, bytes).ToString("x16", CultureInfo.InvariantCulture) : null;
         }
-    }
-
-    internal static async Task<string?> ComputeAsync(IMediaSource source, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var length = source.Length;
-        if (length < 2 * BlockSize || source.RemainingReadBytes < 2 * BlockSize) return null;
-
-        try
-        {
-            var first = await source.ReadAsync(0, BlockSize, cancellationToken).ConfigureAwait(false);
-            if (first.Length != BlockSize) return null;
-            var hash = AddBlock((ulong)length, first.Span);
-            var last = await source.ReadAsync(length - BlockSize, BlockSize, cancellationToken).ConfigureAwait(false);
-            if (last.Length != BlockSize) return null;
-
-            return AddBlock(hash, last.Span).ToString("x16", CultureInfo.InvariantCulture);
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or MetadataInputStreamUnavailableException)
         {
             return null;
         }

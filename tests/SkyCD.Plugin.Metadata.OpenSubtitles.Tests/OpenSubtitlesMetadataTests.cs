@@ -22,37 +22,31 @@ public sealed class OpenSubtitlesMetadataTests
     public async Task Gather_OnlyLooksUpEligibleConfiguredEnabledFiles(string? contentType, string? key,
         bool enabled, bool shouldLookup)
     {
-        var path = Path.GetTempFileName();
-        try
+        using var source = new MemoryStream(new byte[128 * 1024], writable: false);
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var lookups = 0;
+        var plugin = new OpenSubtitlesMetadataPlugin(() => key, (hash, _, _) =>
         {
-            await File.WriteAllBytesAsync(path, new byte[128 * 1024], TestContext.Current.CancellationToken);
-            var lookups = 0;
-            var plugin = new OpenSubtitlesMetadataPlugin(() => key, (hash, _, _) =>
-            {
-                Assert.Equal("0000000000020000", hash);
-                lookups++;
-                return Task.FromResult<OpenSubtitlesVideoLookup.VideoMatch?>(new(133093, null, "The Matrix", 1999));
-            });
-            var manager = new OnlineMetadataExtensionManager(enabled ? [new("test", "1", plugin)] : []);
-            var request = new OnlineMetadataRequest(null, null, "en")
-            {
-                FilePath = path,
-                Properties = contentType is null
-                    ? new Dictionary<string, string>()
-                    : new Dictionary<string, string> { ["ContentType"] = contentType }
-            };
-
-            var result = await manager.FetchAsync(["opensubtitles"], request, TimeSpan.FromSeconds(5),
-                CancellationToken.None);
-
-            Assert.Equal(shouldLookup ? 1 : 0, lookups);
-            if (shouldLookup) Assert.Equal("133093", result.Facts["ImdbId"]);
-            else Assert.Empty(result.Facts);
-        }
-        finally
+            Assert.Equal("0000000000020000", hash);
+            lookups++;
+            return Task.FromResult<OpenSubtitlesVideoLookup.VideoMatch?>(new(133093, null, "The Matrix", 1999));
+        });
+        var manager = new OnlineMetadataExtensionManager(enabled ? [new("test", "1", plugin)] : []);
+        var request = new OnlineMetadataRequest(null, null, "en")
         {
-            File.Delete(path);
-        }
+            FilePath = path,
+            File = new OnlineMetadataFile(contentType, source),
+            Properties = contentType is null
+                ? new Dictionary<string, string>()
+                : new Dictionary<string, string> { ["ContentType"] = contentType }
+        };
+
+        var result = await manager.FetchAsync(["opensubtitles"], request, TimeSpan.FromSeconds(5),
+            CancellationToken.None);
+
+        Assert.Equal(shouldLookup ? 1 : 0, lookups);
+        if (shouldLookup) Assert.Equal("133093", result.Facts["ImdbId"]);
+        else Assert.Empty(result.Facts);
     }
 
     [Fact]
@@ -61,8 +55,9 @@ public sealed class OpenSubtitlesMetadataTests
         var plugin = new OpenSubtitlesMetadataPlugin(() => "key",
             (_, _, _) => throw new InvalidOperationException("A missing file must not reach the network."));
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        using var input = new MetadataGatheringInput(path);
         var result = await plugin.GatherAsync(MetadataTarget.FilePath(path),
-            new Dictionary<string, string> { ["ContentType"] = "video/mp4" }, CancellationToken.None);
+            new Dictionary<string, object> { ["ContentType"] = "video/mp4" }, input, CancellationToken.None);
 
         Assert.False(result.Succeeded);
     }
