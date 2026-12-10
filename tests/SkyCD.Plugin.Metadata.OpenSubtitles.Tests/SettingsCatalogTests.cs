@@ -40,17 +40,6 @@ public sealed class SettingsCatalogTests
     }
 
     [Fact]
-    public void CatalogsMatchTheEmbeddedDocuments()
-    {
-        var catalogs = RegisteredCatalog();
-        var translations = new OpenSubtitlesMetadataPlugin().GetTranslations();
-
-        Assert.Equivalent(new[] { "en", "lt" }, translations.Keys);
-        Assert.Equal(catalogs.GetCatalog("en"), translations["en"]);
-        Assert.Equal(catalogs.GetCatalog("lt"), translations["lt"]);
-    }
-
-    [Fact]
     public void CatalogsParseToIdenticalFlatKeySets()
     {
         var catalogs = RegisteredCatalog();

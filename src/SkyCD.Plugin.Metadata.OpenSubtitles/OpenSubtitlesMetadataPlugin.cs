@@ -14,7 +14,7 @@ using SkyCD.SDK.Localization;
 namespace SkyCD.Plugin.Metadata.OpenSubtitles;
 
 public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConfigurationCapability,
-    ILocalizationPluginCapability, ITranslationRegistryConsumer
+    ITranslationRegistryConsumer
 {
     private const string Id = "opensubtitles";
     private readonly OpenSubtitlesSettings settings = new();
@@ -49,9 +49,6 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     /// <inheritdoc />
     public void InitializeTranslationRegistry(ITranslationRegistry registry) =>
         registry.RegisterCatalog(Catalogs);
-
-    /// <inheritdoc />
-    public IReadOnlyDictionary<string, string> GetTranslations() => Catalogs.GetTranslations();
 
     public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default)
