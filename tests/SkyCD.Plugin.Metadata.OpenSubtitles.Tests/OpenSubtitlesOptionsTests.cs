@@ -170,7 +170,7 @@ public sealed class OpenSubtitlesOptionsTests
         Func<string?, CancellationToken, Task<string>> testKey)
     {
         TranslationCatalogRegistration.Register(LocalizationService.Current, LocalizationNamespace,
-            new OpenSubtitlesMetadataPlugin());
+            [SettingsCatalogTests.RegisteredCatalog()]);
         var view = new OpenSubtitlesSettingsView(
             new OpenSubtitlesSettings(System.IO.Path.Combine(System.IO.Path.GetTempPath(),
                 "skycd-opensubtitles-" + Guid.NewGuid().ToString("N") + ".key")),
