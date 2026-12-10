@@ -169,8 +169,7 @@ public sealed class OpenSubtitlesOptionsTests
     private static PageHost ShowPage(RecordingDialogApi dialogs,
         Func<string?, CancellationToken, Task<string>> testKey)
     {
-        TranslationCatalogRegistration.Register(LocalizationService.Current, LocalizationNamespace,
-            [SettingsCatalogTests.RegisteredCatalog()]);
+        LocalizationService.Current.Register(LocalizationNamespace, SettingsCatalogTests.RegisteredCatalog().GetCatalog);
         var view = new OpenSubtitlesSettingsView(
             new OpenSubtitlesSettings(System.IO.Path.Combine(System.IO.Path.GetTempPath(),
                 "skycd-opensubtitles-" + Guid.NewGuid().ToString("N") + ".key")),
