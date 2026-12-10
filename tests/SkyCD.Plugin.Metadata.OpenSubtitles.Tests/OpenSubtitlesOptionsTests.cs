@@ -169,8 +169,7 @@ public sealed class OpenSubtitlesOptionsTests
     private static PageHost ShowPage(RecordingDialogApi dialogs,
         Func<string?, CancellationToken, Task<string>> testKey)
     {
-        LocalizationService.Current.Register(LocalizationNamespace,
-            new CatalogProvider(new OpenSubtitlesMetadataPlugin().GetTranslations()));
+        LocalizationService.Current.Register(LocalizationNamespace, SettingsCatalogTests.RegisteredCatalog().GetCatalog);
         var view = new OpenSubtitlesSettingsView(
             new OpenSubtitlesSettings(System.IO.Path.Combine(System.IO.Path.GetTempPath(),
                 "skycd-opensubtitles-" + Guid.NewGuid().ToString("N") + ".key")),
@@ -227,12 +226,6 @@ public sealed class OpenSubtitlesOptionsTests
     private sealed class LookupProvider : ITranslationProvider
     {
         public string Get(string key) => $"Injected: {key}";
-
-        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
     }
 
-    private sealed class CatalogProvider(IReadOnlyDictionary<string, string> catalogs) : ITranslationProvider
-    {
-        public IReadOnlyDictionary<string, string> GetTranslations() => catalogs;
-    }
 }
