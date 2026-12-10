@@ -226,9 +226,6 @@ public sealed class OpenSubtitlesOptionsTests
     private sealed class LookupProvider : ITranslationProvider
     {
         public string Get(string key) => $"Injected: {key}";
-
-        public IReadOnlyDictionary<string, string> GetTranslations() =>
-            System.Collections.ObjectModel.ReadOnlyDictionary<string, string>.Empty;
     }
 
 }
