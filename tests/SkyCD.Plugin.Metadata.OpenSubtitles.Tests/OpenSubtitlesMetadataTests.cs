@@ -35,10 +35,7 @@ public sealed class OpenSubtitlesMetadataTests
         var request = new OnlineMetadataRequest(null, null, "en")
         {
             FilePath = path,
-            File = new OnlineMetadataFile(contentType, source),
-            Properties = contentType is null
-                ? new Dictionary<string, string>()
-                : new Dictionary<string, string> { ["ContentType"] = contentType }
+            File = new OnlineMetadataFile(contentType, source)
         };
 
         var result = await manager.FetchAsync(["opensubtitles"], request, TimeSpan.FromSeconds(5),
@@ -57,8 +54,8 @@ public sealed class OpenSubtitlesMetadataTests
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         using var input = new MetadataGatheringInput(path);
         var result = await plugin.GatherAsync(MetadataTarget.FilePath(path),
-            new Dictionary<string, object> { ["ContentType"] = "video/mp4" }, input, CancellationToken.None);
+            new Dictionary<string, object>(), input, CancellationToken.None);
 
-        Assert.False(result.Succeeded);
+        Assert.True(result.Skipped);
     }
 }
