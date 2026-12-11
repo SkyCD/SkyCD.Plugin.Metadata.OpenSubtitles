@@ -1,3 +1,4 @@
+using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -72,12 +73,11 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             }));
     }
 
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.Lookup;
+    public bool IsOptIn => true;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) =>
+    public bool IsSupported(MetadataGatheringInput input) =>
         input.FileName is not null &&
-        properties.TryGetValue("ContentType", out var value) && value is string contentType &&
+        input.MimeType is { } contentType &&
         contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
@@ -89,13 +89,13 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     {
         ArgumentNullException.ThrowIfNull(target);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(Id);
 
         var key = readKey();
         if (string.IsNullOrWhiteSpace(key))
         {
-            return MetadataGatheringResult.Failure(Id, null, "OpenSubtitles API key is missing.");
+            throw new MissingOpenSubtitlesApiKeyException();
         }
 
         var expectedLength = properties.TryGetValue("Length", out var size) ? size switch
@@ -107,14 +107,14 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
         var hash = await OpenSubtitlesHash.ComputeAsync(input, expectedLength, cancellationToken).ConfigureAwait(false);
         if (hash is null)
         {
-            return MetadataGatheringResult.Failure(Id, null, "The video source is unavailable or too small.");
+            throw new UnavailableOpenSubtitlesVideoException();
         }
 
         var match = await lookup(hash, key, cancellationToken)
             .ConfigureAwait(false);
         if (match is null)
         {
-            return MetadataGatheringResult.Failure(Id, null, "No unambiguous OpenSubtitles release match.");
+            return MetadataGatheringResult.Skip(Id);
         }
 
         properties["ImdbId"] = match.ImdbId.ToString(CultureInfo.InvariantCulture);
