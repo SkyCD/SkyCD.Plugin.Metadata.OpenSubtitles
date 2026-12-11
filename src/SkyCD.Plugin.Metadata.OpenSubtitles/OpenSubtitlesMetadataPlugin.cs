@@ -1,4 +1,3 @@
-using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -74,10 +73,11 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
             }));
     }
 
+    public bool IsOptIn => true;
+
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.OnlineLookup?.File is not null &&
         input.FileName is not null &&
-        input.Properties.TryGetValue(KnownPropertyKeys.MimeType, out var value) && value is string contentType &&
+        input.MimeType is { } contentType &&
         contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
