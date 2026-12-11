@@ -26,3 +26,12 @@ message:
     network: Nepavyko pasiekti „OpenSubtitles“. Patikrinkite tinklo ryšį ir bandykite dar kartą.
     timeout: Baigėsi bandymo laukimo laikas. Patikrinkite ryšį arba bandykite vėliau.
     failed: „OpenSubtitles“ sėkmingai neįvykdė užklausos. Patikrinkite paslaugos būseną ir bandykite dar kartą.
+
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        open_subtitles:
+          exceptions:
+            missing_open_subtitles_api_key_exception: "Prieš ieškodami subtitrų, pridėkite „OpenSubtitles“ API raktą."
+            unavailable_open_subtitles_video_exception: "Vaizdo įrašo šaltinis nepasiekiamas arba per mažas „OpenSubtitles“ paieškai."

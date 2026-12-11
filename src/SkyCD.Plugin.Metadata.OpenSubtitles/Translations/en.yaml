@@ -26,3 +26,12 @@ message:
     network: Could not reach OpenSubtitles. Check your network connection and try again.
     timeout: The test timed out. Check your connection or try again later.
     failed: OpenSubtitles did not complete the request successfully. Check the service status and try again.
+
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        open_subtitles:
+          exceptions:
+            missing_open_subtitles_api_key_exception: "Add an OpenSubtitles API key before searching for subtitles."
+            unavailable_open_subtitles_video_exception: "The video source is unavailable or too small for an OpenSubtitles search."
