@@ -1,3 +1,4 @@
+using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -81,6 +82,18 @@ public sealed class SettingsCatalogTests
         var registry = new RecordingRegistry();
         _ = new OpenSubtitlesMetadataPlugin(registry: registry);
         return Assert.IsType<EmbeddedTranslationCatalog>(registry.Registered);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("lt")]
+    public void RegistersMetadataErrorTranslations(string culture)
+    {
+        Assert.Single(typeof(OpenSubtitlesMetadataPlugin).GetConstructors());
+        var yaml = Assert.IsType<string>(RegisteredCatalog().GetCatalog(culture));
+        var entries = Parse(yaml);
+        Assert.True(entries.ContainsKey(ExceptionTranslationKey.FromType(typeof(MissingOpenSubtitlesApiKeyException))));
+        Assert.True(entries.ContainsKey(ExceptionTranslationKey.FromType(typeof(UnavailableOpenSubtitlesVideoException))));
     }
 
     private sealed class RecordingRegistry : ITranslationRegistry
