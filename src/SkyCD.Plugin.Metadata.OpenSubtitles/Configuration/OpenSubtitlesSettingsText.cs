@@ -3,10 +3,10 @@ using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 
-internal static class OpenSubtitlesSettingsText
+public static class OpenSubtitlesSettingsText
 {
     /// <summary>Translation namespace for this plugin, derived like the host registry derives it.</summary>
-    internal static readonly string Namespace = TranslationNamespace.FromAssemblyName(
+    public static readonly string Namespace = TranslationNamespace.FromAssemblyName(
         typeof(OpenSubtitlesSettingsText).Assembly.GetName().Name, PluginId);
 
     /// <summary>Short-key lookups in <see cref="Namespace"/>.</summary>

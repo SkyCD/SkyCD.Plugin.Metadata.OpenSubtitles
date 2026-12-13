@@ -1,0 +1,38 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:inputs="clr-namespace:SkyCD.UI.Controls.Inputs;assembly=SkyCD.UI"
+            xmlns:i18n="clr-namespace:SkyCD.UI.Localization;assembly=SkyCD.UI"
+            xmlns:settings="using:SkyCD.Plugin.Metadata.OpenSubtitles.Configuration"
+            x:Class="SkyCD.Plugin.Metadata.OpenSubtitles.Views.OpenSubtitlesSettingsView"
+            VerticalAlignment="Top"
+            Spacing="{DynamicResource SkySpaceSm}">
+    <StackPanel.Resources>
+        <Arc x:Key="TestSpinner" Name="OpenSubtitlesTestSpinner"
+             StartAngle="0" SweepAngle="270" StrokeThickness="2" StrokeLineCap="Round"
+             Stroke="{DynamicResource ThemeForegroundBrush}"
+             Width="{DynamicResource SkyIconSize}" Height="{DynamicResource SkyIconSize}"
+             RenderTransformOrigin="50%,50%" IsHitTestVisible="False">
+            <Arc.RenderTransform>
+                <RotateTransform />
+            </Arc.RenderTransform>
+        </Arc>
+    </StackPanel.Resources>
+
+    <inputs:LabeledInput Label="{i18n:Translate {x:Static settings:OpenSubtitlesSettingsText.ApiKey}, Namespace={x:Static settings:OpenSubtitlesSettingsText.Namespace}}">
+        <inputs:LabeledInput.Editor>
+            <TextBox x:Name="ApiKey" PasswordChar="●" />
+        </inputs:LabeledInput.Editor>
+        <inputs:LabeledInput.Action>
+            <Button x:Name="OpenSubtitlesTestButton" Classes="text-action" VerticalAlignment="Center"
+                    Click="TestClicked" />
+        </inputs:LabeledInput.Action>
+    </inputs:LabeledInput>
+    <TextBlock Text="{i18n:Translate {x:Static settings:OpenSubtitlesSettingsText.TestUsage}, Namespace={x:Static settings:OpenSubtitlesSettingsText.Namespace}}"
+               TextWrapping="Wrap" />
+    <TextBlock x:Name="Status" TextWrapping="Wrap" IsVisible="False"
+               AutomationProperties.LiveSetting="Polite" />
+    <TextBlock Text="{i18n:Translate {x:Static settings:OpenSubtitlesSettingsText.Instructions}, Namespace={x:Static settings:OpenSubtitlesSettingsText.Namespace}}"
+               TextWrapping="Wrap" />
+    <HyperlinkButton Content="{i18n:Translate {x:Static settings:OpenSubtitlesSettingsText.ApiConsumers}, Namespace={x:Static settings:OpenSubtitlesSettingsText.Namespace}}"
+                     NavigateUri="https://www.opensubtitles.com/en/consumers" />
+</StackPanel>
