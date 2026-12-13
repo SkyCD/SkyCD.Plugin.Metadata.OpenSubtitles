@@ -118,7 +118,7 @@ public sealed class OpenSubtitlesOptionsTests
     public async Task SettingsPageUsesTheInjectedProviderForResultDialogs()
     {
         var dialogs = new RecordingDialogApi();
-        var plugin = new OpenSubtitlesMetadataPlugin(new LookupProvider(), dialogs);
+        var plugin = new OpenSubtitlesMetadataPlugin(new LookupProvider()) { ShowResultDialogAsync = dialogs.ShowAsync };
         using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest
         {
             ConfigurationId = plugin.Configurations.Single().ConfigurationId
@@ -173,8 +173,8 @@ public sealed class OpenSubtitlesOptionsTests
         var view = new OpenSubtitlesSettingsView(
             new OpenSubtitlesSettings(System.IO.Path.Combine(System.IO.Path.GetTempPath(),
                 "skycd-opensubtitles-" + Guid.NewGuid().ToString("N") + ".key")),
-            dialogs,
-            testKey);
+            testKey)
+        { ShowResultDialogAsync = dialogs.ShowAsync };
         var window = new Window { Content = view, Width = 520, Height = 360 };
         window.Show();
         window.UpdateLayout();
@@ -209,18 +209,15 @@ public sealed class OpenSubtitlesOptionsTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private sealed class RecordingDialogApi : IHostDialogService
+    private sealed class RecordingDialogApi
     {
-        public List<QuestionRequest> Questions { get; } = new();
+        public List<(string Title, string Question, QuestionButtons Buttons)> Questions { get; } = new();
 
-        public Task<QuestionResult> AskAsync(QuestionRequest request)
+        public Task ShowAsync(string title, string question, QuestionButtons buttons)
         {
-            Questions.Add(request);
-            return Task.FromResult(QuestionResult.Ok);
+            Questions.Add((title, question, buttons));
+            return Task.CompletedTask;
         }
-
-        public Task<QuestionResult> ShowAsync(string title, int width, int height,
-            Func<Action<QuestionResult>, object> createContent) => Task.FromResult(QuestionResult.Cancel);
     }
 
     private sealed class LookupProvider : ITranslationProvider

@@ -20,14 +20,13 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     private readonly OpenSubtitlesSettings settings = new();
     private readonly Func<string?> readKey;
     private readonly Func<string?, string?, CancellationToken, Task<OpenSubtitlesVideoLookup.VideoMatch?>> lookup;
-    private readonly IHostDialogService? dialogApi;
+    internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
     private readonly ITranslationProvider? translations;
 
-    public OpenSubtitlesMetadataPlugin(ITranslationProvider? translations = null, IHostDialogService? dialogApi = null,
+    public OpenSubtitlesMetadataPlugin(ITranslationProvider? translations = null,
         ITranslationRegistry? registry = null)
     {
         this.translations = translations;
-        this.dialogApi = dialogApi;
         readKey = settings.ReadKey;
         lookup = OpenSubtitlesVideoLookup.FindAsync;
         registry?.RegisterCatalog(Catalogs);
@@ -60,7 +59,10 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
 
         OpenSubtitlesSettingsView? view = null;
         return Task.FromResult(new PluginConfigurationPage(
-            () => view = new OpenSubtitlesSettingsView(settings, dialogApi, translations: translations),
+            () => view = new OpenSubtitlesSettingsView(settings, translations: translations)
+            {
+                ShowResultDialogAsync = ShowResultDialogAsync
+            },
             token =>
             {
                 token.ThrowIfCancellationRequested();
