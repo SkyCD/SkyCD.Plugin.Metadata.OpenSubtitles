@@ -2,33 +2,27 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Configuration;
-using SkyCD.UI.Controls.Inputs;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 
-internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSettings
+internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSettings
 {
     private readonly OpenSubtitlesSettings settings;
     private readonly ITranslationProvider text;
     private readonly IHostDialogService? dialogApi;
     private readonly Func<string?, CancellationToken, Task<string>> testKey;
-    private readonly TextBox apiKey;
-    private readonly Button test;
-    private readonly TextBlock status;
     private readonly Arc spinner;
-    private readonly RotateTransform spinnerAngle = new();
+    private readonly RotateTransform spinnerAngle;
     private readonly DispatcherTimer spinnerTimer;
     private IDisposable? testContentBinding;
     private IDisposable? testNameBinding;
@@ -44,58 +38,15 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         text = translations ?? new ScopedTranslationProvider(OpenSubtitlesSettingsText.Text);
         this.dialogApi = dialogApi;
         this.testKey = testKey ?? OpenSubtitlesKeyTest.RunAsync;
-        apiKey = new TextBox { Text = settings.ReadKey(), PasswordChar = '●' };
-        VerticalAlignment = VerticalAlignment.Top;
-        Bind(SpacingProperty, this.GetResourceObservable("SkySpaceSm"));
-
-        test = new Button
-        {
-            Name = "OpenSubtitlesTestButton",
-            Classes = { "text-action" },
-            VerticalAlignment = VerticalAlignment.Center
-        };
+        InitializeComponent();
+        ApiKey.Text = settings.ReadKey();
         BindTestContent(OpenSubtitlesSettingsText.TestProvider);
         BindTestName(OpenSubtitlesSettingsText.TestProvider);
-        var field = new LabeledInput { Editor = apiKey, Action = test };
-        field.Bind(LabeledInput.LabelProperty,
-            TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.ApiKey));
-
-        var usage = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        usage.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.TestUsage));
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
-        spinner = new Arc
-        {
-            Name = "OpenSubtitlesTestSpinner",
-            StartAngle = 0,
-            SweepAngle = 270,
-            StrokeThickness = 2,
-            StrokeLineCap = PenLineCap.Round,
-            RenderTransform = spinnerAngle,
-            RenderTransformOrigin = RelativePoint.Center,
-            IsHitTestVisible = false
-        };
-        spinner.Bind(Shape.StrokeProperty, spinner.GetResourceObservable("ThemeForegroundBrush"));
-        spinner.Bind(Layoutable.WidthProperty, spinner.GetResourceObservable("SkyIconSize"));
-        spinner.Bind(Layoutable.HeightProperty, spinner.GetResourceObservable("SkyIconSize"));
+        spinner = (Arc)Resources["TestSpinner"]!;
+        spinnerAngle = (RotateTransform)spinner.RenderTransform!;
         spinnerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         spinnerTimer.Tick += (_, _) => spinnerAngle.Angle = (spinnerAngle.Angle + 30) % 360;
 
-        var instructions = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        instructions.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.Instructions));
-        var link = new HyperlinkButton
-        {
-            NavigateUri = new Uri("https://www.opensubtitles.com/en/consumers")
-        };
-        link.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, OpenSubtitlesSettingsText.ApiConsumers));
-
-        Children.Add(field);
-        Children.Add(usage);
-        Children.Add(status);
-        Children.Add(instructions);
-        Children.Add(link);
-
-        test.Click += TestClicked;
         DetachedFromVisualTree += (_, _) =>
         {
             pageClosed = true;
@@ -104,7 +55,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         };
     }
 
-    internal void PrepareSettings() => preparedKey = apiKey.Text?.Trim() ?? string.Empty;
+    internal void PrepareSettings() => preparedKey = ApiKey.Text?.Trim() ?? string.Empty;
 
     public string? CommitPreparedSettings()
     {
@@ -133,7 +84,7 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
         string? resultKey = null;
         try
         {
-            resultKey = await testKey(apiKey.Text?.Trim(), lifetime.Token);
+            resultKey = await testKey(ApiKey.Text?.Trim(), lifetime.Token);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
         {
@@ -151,38 +102,38 @@ internal sealed class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSet
     private void BindTestContent(string key)
     {
         testContentBinding?.Dispose();
-        testContentBinding = test.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, key));
+        testContentBinding = OpenSubtitlesTestButton.Bind(ContentControl.ContentProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, key));
     }
 
     private void BindTestName(string key)
     {
         testNameBinding?.Dispose();
-        testNameBinding = test.Bind(AutomationProperties.NameProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, key));
+        testNameBinding = OpenSubtitlesTestButton.Bind(AutomationProperties.NameProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, key));
     }
 
     private void ShowStatus(string? textKey)
     {
         statusBinding?.Dispose();
-        status.IsVisible = textKey is not null;
+        Status.IsVisible = textKey is not null;
         statusBinding = textKey is null ? null :
-            status.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, textKey));
+            Status.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(OpenSubtitlesSettingsText.Namespace, textKey));
     }
 
     private void SetTesting(bool testing)
     {
-        test.IsEnabled = apiKey.IsEnabled = !testing;
+        OpenSubtitlesTestButton.IsEnabled = ApiKey.IsEnabled = !testing;
         spinnerTimer.Stop();
         if (testing)
         {
             testContentBinding?.Dispose();
             testContentBinding = null;
-            test.Content = spinner;
+            OpenSubtitlesTestButton.Content = spinner;
             BindTestName(OpenSubtitlesSettingsText.TestRunning);
             spinnerTimer.Start();
             return;
         }
 
-        test.Content = null;
+        OpenSubtitlesTestButton.Content = null;
         BindTestContent(OpenSubtitlesSettingsText.TestProvider);
         BindTestName(OpenSubtitlesSettingsText.TestProvider);
     }
