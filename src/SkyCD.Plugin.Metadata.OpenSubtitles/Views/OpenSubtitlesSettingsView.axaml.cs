@@ -12,6 +12,7 @@ using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Configuration;
 using SkyCD.UI.Localization;
+using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 
@@ -19,7 +20,7 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
 {
     private readonly OpenSubtitlesSettings settings;
     private readonly ITranslationProvider text;
-    private readonly IHostDialogService? dialogApi;
+    internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
     private readonly Func<string?, CancellationToken, Task<string>> testKey;
     private readonly Arc spinner;
     private readonly RotateTransform spinnerAngle;
@@ -31,12 +32,11 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
     private string? preparedKey;
     private bool pageClosed;
 
-    public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings, IHostDialogService? dialogApi = null,
+    public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings,
         Func<string?, CancellationToken, Task<string>>? testKey = null, ITranslationProvider? translations = null)
     {
         this.settings = settings;
         text = translations ?? new ScopedTranslationProvider(OpenSubtitlesSettingsText.Text);
-        this.dialogApi = dialogApi;
         this.testKey = testKey ?? OpenSubtitlesKeyTest.RunAsync;
         InitializeComponent();
         ApiKey.Text = settings.ReadKey();
@@ -141,7 +141,7 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
     private async Task ShowResultAsync(string resultKey)
     {
         ShowStatus(null);
-        if (dialogApi is null)
+        if (ShowResultDialogAsync is null && TopLevel.GetTopLevel(this) is not Window { IsVisible: true })
         {
             ShowStatus(resultKey);
             return;
@@ -149,10 +149,16 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
 
         try
         {
-            await dialogApi.AskAsync(new QuestionRequest(
-                text.Get(OpenSubtitlesSettingsText.TestResultTitle),
-                text.Get(resultKey),
-                QuestionButtons.Ok));
+            var title = text.Get(OpenSubtitlesSettingsText.TestResultTitle);
+            var message = text.Get(resultKey);
+            if (ShowResultDialogAsync is { } showResult)
+            {
+                await showResult(title, message, QuestionButtons.Ok);
+            }
+            else
+            {
+                await QuestionDialog.AskAsync(title, message, QuestionButtons.Ok, icon: QuestionIcon.Information);
+            }
         }
         catch (Exception)
         {
