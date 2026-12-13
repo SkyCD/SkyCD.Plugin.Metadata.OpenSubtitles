@@ -18,7 +18,7 @@
     <ItemGroup>
         <ProjectReference Include="../../src/SkyCD.Plugin.Metadata.OpenSubtitles/SkyCD.Plugin.Metadata.OpenSubtitles.csproj" />
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.Plugin.Host/SkyCD.Plugin.Host.csproj" />
-        <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" />
+        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.3]" />
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.Plugin.Runtime/SkyCD.Plugin.Runtime.csproj" />
     </ItemGroup>
 </Project>
