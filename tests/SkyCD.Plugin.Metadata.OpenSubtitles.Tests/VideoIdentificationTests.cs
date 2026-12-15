@@ -19,8 +19,8 @@ public sealed class VideoIdentificationTests
         var source = Assert.IsType<OpenSubtitlesMetadataPlugin>(
             Assert.Single(plugin.Capabilities, capability => capability is IPluginConfigurationCapability));
         Assert.Single(source.Configurations);
-        var provider = new OnlineMetadataProvider(plugin.Id, plugin.Version.ToString(), source);
-        Assert.Equal(950, provider.Priority);
+        var provider = new MediaProvider(plugin.Id, plugin.Version.ToString(), source);
+        Assert.Equal(950, provider.PriorityOverride);
         Assert.Null(RequiredSource(typeof(OpenSubtitlesMetadataPlugin).Assembly));
     }
 
