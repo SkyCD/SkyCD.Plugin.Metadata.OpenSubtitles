@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.IO;
 using System.Threading;
@@ -19,7 +20,10 @@ namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSettings
 {
     private readonly OpenSubtitlesSettings settings;
-    private readonly ITranslationProvider text;
+    private readonly ITranslationService? text;
+
+    private string GetText(string key) => text?.Get(key) ?? OpenSubtitlesSettingsText.Text.Get(key);
+
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
     private readonly Func<string?, CancellationToken, Task<string>> testKey;
     private readonly Arc spinner;
@@ -33,10 +37,10 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
     private bool pageClosed;
 
     public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings,
-        Func<string?, CancellationToken, Task<string>>? testKey = null, ITranslationProvider? translations = null)
+        Func<string?, CancellationToken, Task<string>>? testKey = null, ITranslationService? translations = null)
     {
         this.settings = settings;
-        text = translations ?? new ScopedTranslationProvider(OpenSubtitlesSettingsText.Text);
+        text = translations;
         this.testKey = testKey ?? OpenSubtitlesKeyTest.RunAsync;
         InitializeComponent();
         ApiKey.Text = settings.ReadKey();
@@ -69,7 +73,7 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return text.Get(OpenSubtitlesSettingsText.SaveFailed);
+            return GetText(OpenSubtitlesSettingsText.SaveFailed);
         }
     }
 
@@ -149,8 +153,8 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
 
         try
         {
-            var title = text.Get(OpenSubtitlesSettingsText.TestResultTitle);
-            var message = text.Get(resultKey);
+            var title = GetText(OpenSubtitlesSettingsText.TestResultTitle);
+            var message = GetText(resultKey);
             if (ShowResultDialogAsync is { } showResult)
             {
                 await showResult(title, message, QuestionButtons.Ok);

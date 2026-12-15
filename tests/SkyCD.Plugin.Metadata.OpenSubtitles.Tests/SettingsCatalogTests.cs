@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -80,7 +81,7 @@ public sealed class SettingsCatalogTests
     internal static EmbeddedTranslationCatalog RegisteredCatalog()
     {
         var registry = new RecordingRegistry();
-        _ = new OpenSubtitlesMetadataPlugin(registry: registry);
+        _ = new OpenSubtitlesMetadataPlugin(translations: registry);
         return Assert.IsType<EmbeddedTranslationCatalog>(registry.Registered);
     }
 
@@ -96,11 +97,18 @@ public sealed class SettingsCatalogTests
         Assert.True(entries.ContainsKey(ExceptionTranslationKey.FromType(typeof(UnavailableOpenSubtitlesVideoException))));
     }
 
-    private sealed class RecordingRegistry : ITranslationRegistry
+    private sealed class RecordingRegistry : ITranslationService
     {
         public EmbeddedTranslationCatalog? Registered { get; private set; }
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
+
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
     }
 
     private static Dictionary<string, string?> Parse(string yaml)
