@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -220,9 +221,18 @@ public sealed class OpenSubtitlesOptionsTests
         }
     }
 
-    private sealed class LookupProvider : ITranslationProvider
+    private sealed class LookupProvider : ITranslationService
     {
         public string Get(string key) => $"Injected: {key}";
+
+        public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
+
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
     }
 
 }

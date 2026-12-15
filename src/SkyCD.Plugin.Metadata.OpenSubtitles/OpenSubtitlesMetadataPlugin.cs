@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -21,15 +22,14 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     private readonly Func<string?> readKey;
     private readonly Func<string?, string?, CancellationToken, Task<OpenSubtitlesVideoLookup.VideoMatch?>> lookup;
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
-    private readonly ITranslationProvider? translations;
+    private readonly ITranslationService? translations;
 
-    public OpenSubtitlesMetadataPlugin(ITranslationProvider? translations = null,
-        ITranslationRegistry? registry = null)
+    public OpenSubtitlesMetadataPlugin(ITranslationService? translations = null)
     {
         this.translations = translations;
         readKey = settings.ReadKey;
         lookup = OpenSubtitlesVideoLookup.FindAsync;
-        registry?.RegisterCatalog(Catalogs);
+        translations?.RegisterCatalog(Catalogs);
     }
 
     internal OpenSubtitlesMetadataPlugin(Func<string?> readKey,
