@@ -10,8 +10,8 @@ using SkyCD.Plugin.Metadata.OpenSubtitles.Sources;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
+using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles;
 
