@@ -9,7 +9,6 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Threading;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
-using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Configuration;
 using SkyCD.UI.Localization;
