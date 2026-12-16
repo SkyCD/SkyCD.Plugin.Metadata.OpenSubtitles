@@ -11,10 +11,10 @@ guesswork. This plugin reads a short fingerprint from the first and last 64 KB o
 the same "release hash" the OpenSubtitles subtitle community uses to recognize one exact cut of a movie
 or episode, then asks [OpenSubtitles](https://www.opensubtitles.com), a community-run subtitle site,
 which film or episode that fingerprint belongs to. A match gives the catalog entry the IMDb number,
-which is how the film database IMDb identifies that exact movie, episode or series, along with the
-official title, so the other metadata plugins can bring in genre, year, cast, artwork and a written
-description. Only the fingerprint and your API key leave your computer, and only inside a request to
-opensubtitles.com; no video data is uploaded.
+which is how the film database [IMDb](https://www.imdb.com) identifies that exact movie, episode or
+series, along with the official title, so the other metadata plugins can bring in genre, year, cast,
+artwork and a written description. Only the fingerprint and your API key leave your computer, and only
+inside a request to opensubtitles.com; no video data is uploaded.
 
 ![The plugin page in SkyCD Options: the API key field with its Test button, the setup instructions and the link to request a key](.github/images/SkyCD.Plugin.Metadata.OpenSubtitles-options.png)
 
@@ -87,9 +87,9 @@ as video, and it needs no other plugin to be installed.
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.OpenSubtitles/issues).
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
-- Development setup: .NET 10; check out [SkyCD](https://github.com/SkyCD/SkyCD) at `main` under
-  `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout); restore requires
-  access to the SkyCD GitHub Packages feed.
+- Development setup: the current .NET SDK; check out [SkyCD](https://github.com/SkyCD/SkyCD) at `main`
+  under `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout); restore
+  requires access to the SkyCD GitHub Packages feed.
 - Build and test (this repository has no solution file):
   `dotnet build src/SkyCD.Plugin.Metadata.OpenSubtitles -c Release` and
   `dotnet test tests/SkyCD.Plugin.Metadata.OpenSubtitles.Tests -c Release --no-build`.
