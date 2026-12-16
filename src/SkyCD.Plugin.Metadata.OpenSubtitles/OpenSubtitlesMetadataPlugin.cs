@@ -21,7 +21,7 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     private readonly OpenSubtitlesSettings settings = new();
     private readonly Func<string?> readKey;
     private readonly Func<string?, string?, CancellationToken, Task<OpenSubtitlesVideoLookup.VideoMatch?>> lookup;
-    internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
+    internal Func<string, string, SkyCD.UI.Dialogs.QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
     private readonly ITranslationService? translations;
 
     public OpenSubtitlesMetadataPlugin(ITranslationService? translations = null)

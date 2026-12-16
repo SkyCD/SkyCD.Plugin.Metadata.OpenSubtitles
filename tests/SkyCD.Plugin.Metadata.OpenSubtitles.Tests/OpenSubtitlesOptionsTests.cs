@@ -15,8 +15,8 @@ using SkyCD.Plugin.Metadata.OpenSubtitles;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
+using SkyCD.UI.Dialogs;
 using SkyCD.UI.Localization;
 using Xunit;
 
