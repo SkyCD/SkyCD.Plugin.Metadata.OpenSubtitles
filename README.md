@@ -97,7 +97,3 @@ as video, and it needs no other plugin to be installed.
   GitHub Actions builds the package, publishes it to GitHub Packages, attaches it to the GitHub
   Release, and regenerates the marketplace manifest and the NuGet registration feed from the published
   releases.
-
-## License
-
-[BSD Zero Clause (0BSD)](LICENSE).
