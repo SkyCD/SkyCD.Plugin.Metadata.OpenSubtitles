@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Media.Exceptions;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Sources;
 
