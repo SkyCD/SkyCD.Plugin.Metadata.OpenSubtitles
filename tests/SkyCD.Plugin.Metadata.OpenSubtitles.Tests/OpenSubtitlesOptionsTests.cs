@@ -120,10 +120,7 @@ public sealed class OpenSubtitlesOptionsTests
     {
         var dialogs = new RecordingDialogApi();
         var plugin = new OpenSubtitlesMetadataPlugin(new LookupProvider()) { ShowResultDialogAsync = dialogs.ShowAsync };
-        using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest
-        {
-            ConfigurationId = plugin.Configurations.Single().ConfigurationId
-        });
+        using var page = await plugin.ConfigurationPages.Single().Value.CreatePageAsync();
         var view = Assert.IsType<OpenSubtitlesSettingsView>(page.Content);
         var window = new Window { Content = view };
         window.Show();

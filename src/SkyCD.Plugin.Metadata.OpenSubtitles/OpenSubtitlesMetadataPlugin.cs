@@ -24,12 +24,16 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     internal Func<string, string, SkyCD.UI.Dialogs.QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
     private readonly ITranslationService? translations;
 
-    public OpenSubtitlesMetadataPlugin(ITranslationService? translations = null)
+    public OpenSubtitlesMetadataPlugin(ITranslationService? translations = null, IUserInterfaceService? userInterface = null)
     {
         this.translations = translations;
         readKey = settings.ReadKey;
         lookup = OpenSubtitlesVideoLookup.FindAsync;
         translations?.RegisterCatalog(Catalogs);
+        ConfigurationPages = new Dictionary<string, IPluginConfigurationPage>
+        {
+            [Id] = new OpenSubtitlesOptionsPage(settings, translations, userInterface, () => ShowResultDialogAsync)
+        };
     }
 
     internal OpenSubtitlesMetadataPlugin(Func<string?> readKey,
@@ -42,38 +46,10 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
     public string SourceId => Id;
     public string DisplayName => "OpenSubtitles";
     public IReadOnlyList<string> KnownHosts => ["opensubtitles.com"];
-    public IReadOnlyList<PluginConfigurationDescriptor> Configurations => [new(Id, DisplayName)];
+    public IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; } = new Dictionary<string, IPluginConfigurationPage>();
 
     private static readonly EmbeddedTranslationCatalog Catalogs =
         new(typeof(OpenSubtitlesMetadataPlugin).Assembly, "SkyCD.Plugin.Metadata.OpenSubtitles.Translations.");
-
-    public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!string.Equals(request.ConfigurationId, Id, StringComparison.Ordinal))
-        {
-            throw new ArgumentException("Unknown OpenSubtitles configuration page.", nameof(request));
-        }
-
-        OpenSubtitlesSettingsView? view = null;
-        return Task.FromResult(new PluginConfigurationPage(
-            () => view = new OpenSubtitlesSettingsView(settings, translations: translations)
-            {
-                ShowResultDialogAsync = ShowResultDialogAsync
-            },
-            token =>
-            {
-                token.ThrowIfCancellationRequested();
-                view?.PrepareSettings();
-                return Task.FromResult(new PluginConfigurationResult
-                {
-                    Success = true,
-                    Settings = request.CurrentSettings
-                });
-            }));
-    }
 
     public bool IsOptIn => true;
 

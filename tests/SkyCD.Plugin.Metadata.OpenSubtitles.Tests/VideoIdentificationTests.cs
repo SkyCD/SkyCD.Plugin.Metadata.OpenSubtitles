@@ -18,7 +18,7 @@ public sealed class VideoIdentificationTests
         Assert.Equal("skycd.metadata-opensubtitles", plugin.Id);
         var source = Assert.IsType<OpenSubtitlesMetadataPlugin>(
             Assert.Single(plugin.Capabilities, capability => capability is IPluginConfigurationCapability));
-        Assert.Single(source.Configurations);
+        Assert.Single(source.ConfigurationPages);
         var provider = new MediaProvider(plugin.Id, plugin.Version.ToString(), source);
         Assert.Equal(950, provider.PriorityOverride);
         Assert.Null(RequiredSource(typeof(OpenSubtitlesMetadataPlugin).Assembly));
