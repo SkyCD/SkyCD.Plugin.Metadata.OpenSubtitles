@@ -32,15 +32,14 @@ public sealed class OpenSubtitlesMetadataTests
         });
         using var input = new MetadataGatheringInput(path, source) { MimeType = contentType };
         var properties = new Dictionary<string, object>();
-        var target = MetadataTarget.FilePath(path);
         if (key is null)
         {
             await Assert.ThrowsAsync<MissingOpenSubtitlesApiKeyException>(() =>
-                plugin.GatherAsync(target, properties, input, CancellationToken.None));
+                plugin.GatherAsync(input, properties, CancellationToken.None));
         }
         else
         {
-            var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
+            var result = await plugin.GatherAsync(input, properties, CancellationToken.None);
             Assert.Equal(!shouldLookup, result.Skipped);
         }
 
@@ -56,8 +55,8 @@ public sealed class OpenSubtitlesMetadataTests
             (_, _, _) => throw new InvalidOperationException("A missing file must not reach the network."));
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         using var input = new MetadataGatheringInput(path);
-        var result = await plugin.GatherAsync(MetadataTarget.FilePath(path),
-            new Dictionary<string, object>(), input, CancellationToken.None);
+        var result = await plugin.GatherAsync(input,
+            new Dictionary<string, object>(), CancellationToken.None);
 
         Assert.True(result.Skipped);
     }
