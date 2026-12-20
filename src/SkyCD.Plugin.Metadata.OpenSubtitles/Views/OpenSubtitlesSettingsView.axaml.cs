@@ -10,15 +10,13 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.SDK.Localization;
-using SkyCD.UI.Configuration;
 using SkyCD.UI.Localization;
 using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Views;
 
-internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredPluginSettings
+internal sealed partial class OpenSubtitlesSettingsView : StackPanel
 {
-    private readonly OpenSubtitlesSettings settings;
     private readonly ITranslationService? text;
 
     private string GetText(string key) => text?.Get(key) ?? OpenSubtitlesSettingsText.Text.Get(key);
@@ -32,13 +30,11 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
     private IDisposable? testNameBinding;
     private IDisposable? statusBinding;
     private CancellationTokenSource? activeTest;
-    private string? preparedKey;
     private bool pageClosed;
 
     public OpenSubtitlesSettingsView(OpenSubtitlesSettings settings,
         Func<string?, CancellationToken, Task<string>>? testKey = null, ITranslationService? translations = null)
     {
-        this.settings = settings;
         text = translations;
         this.testKey = testKey ?? OpenSubtitlesKeyTest.RunAsync;
         InitializeComponent();
@@ -58,23 +54,9 @@ internal sealed partial class OpenSubtitlesSettingsView : StackPanel, IDeferredP
         };
     }
 
-    internal void PrepareSettings() => preparedKey = ApiKey.Text?.Trim() ?? string.Empty;
+    internal string CurrentKey => ApiKey.Text?.Trim() ?? string.Empty;
 
-    public string? CommitPreparedSettings()
-    {
-        if (preparedKey is null) return null;
-
-        try
-        {
-            settings.WriteKey(preparedKey);
-            preparedKey = null;
-            return null;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return GetText(OpenSubtitlesSettingsText.SaveFailed);
-        }
-    }
+    internal void ShowSaveError() => ShowStatus(OpenSubtitlesSettingsText.SaveFailed);
 
     private async void TestClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
