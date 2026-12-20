@@ -58,14 +58,10 @@ public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConf
         input.MimeType is { } contentType &&
         contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(Id));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
-        MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
         if (!IsSupported(input))
             return MetadataGatheringResult.Skip(Id);
