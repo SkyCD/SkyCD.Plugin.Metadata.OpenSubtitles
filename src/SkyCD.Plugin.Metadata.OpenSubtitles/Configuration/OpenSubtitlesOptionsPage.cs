@@ -3,8 +3,9 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI;
 using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;

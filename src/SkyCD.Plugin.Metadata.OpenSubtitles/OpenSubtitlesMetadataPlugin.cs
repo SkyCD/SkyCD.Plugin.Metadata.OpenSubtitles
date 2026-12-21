@@ -1,4 +1,5 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -8,14 +9,13 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Sources;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles;
 
-public sealed class OpenSubtitlesMetadataPlugin : IMetadataGatherer, IPluginConfigurationCapability
+public sealed class OpenSubtitlesMetadataPlugin : IMetadataGathererCapability, IPluginConfigurationCapability
 {
     private const string Id = "opensubtitles";
     private readonly OpenSubtitlesSettings settings = new();
