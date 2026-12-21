@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Sources;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.OpenSubtitles.Tests;

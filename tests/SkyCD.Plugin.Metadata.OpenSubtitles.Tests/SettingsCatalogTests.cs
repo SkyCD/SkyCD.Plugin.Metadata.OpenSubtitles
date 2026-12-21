@@ -1,11 +1,10 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
-using SkyCD.SDK.Localization;
 using Xunit;
 using YamlDotNet.Serialization;
 
@@ -103,7 +102,7 @@ public sealed class SettingsCatalogTests
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
 
-        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Localization.AutomaticTranslation.ConfiguredAutomaticTranslator>
             ConfiguredAutomaticTranslators => [];
 
         public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,

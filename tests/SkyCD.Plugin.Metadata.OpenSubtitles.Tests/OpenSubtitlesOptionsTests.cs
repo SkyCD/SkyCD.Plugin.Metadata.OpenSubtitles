@@ -1,4 +1,4 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,8 +14,7 @@ using Avalonia.VisualTree;
 using SkyCD.Plugin.Metadata.OpenSubtitles;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Configuration;
 using SkyCD.Plugin.Metadata.OpenSubtitles.Views;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI.Configuration;
 using SkyCD.UI.Dialogs;
 using SkyCD.UI.Localization;
 using Xunit;
@@ -224,7 +223,7 @@ public sealed class OpenSubtitlesOptionsTests
 
         public void RegisterCatalog(SkyCD.SDK.Localization.EmbeddedTranslationCatalog catalog) { }
 
-        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Localization.AutomaticTranslation.ConfiguredAutomaticTranslator>
             ConfiguredAutomaticTranslators => [];
 
         public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
